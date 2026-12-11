@@ -26,6 +26,7 @@ The club is shaped by the experience of discovering anime before it was easy to 
 - `leadership.html` — founder profile and leadership principles.
 - `community-guidelines.html` — expectations for safe and respectful participation.
 - `contact.html` — official ways to contact the club.
+- `join.html` — how to join online or propose a future local group or event.
 - `editorial-policy.html` — standards for original content, sourcing, corrections, and transparency.
 - `privacy-policy.html` — analytics, contact information, third-party services, and privacy choices.
 - `terms.html` — website terms of use.
