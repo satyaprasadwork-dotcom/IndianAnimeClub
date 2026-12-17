@@ -2,6 +2,14 @@
 # Apache/LiteSpeed hosting can serve flat articles/slug.html files at /slug/.
 RewriteEngine On
 
+# Redirect explicit archive aliases to their single canonical route.
+RewriteCond %{THE_REQUEST} \\s/+articles\\.html(?:[\\s?]) [NC]
+RewriteRule ^articles\\.html$ /articles/ [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \\s/+articles/index\\.html(?:[\\s?]) [NC]
+RewriteRule ^articles/index\\.html$ /articles/ [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.html(?:[\\s?]) [NC]
+RewriteRule ^(.*/)?index\\.html$ /$1 [R=301,L,NE]
+
 # Keep clean URLs for the static information pages backed by root-level HTML files.
 # Redirect direct .html requests to the canonical slash URL, then serve the clean route.
 RewriteCond %{THE_REQUEST} \s/+((about|contact|community-guidelines|editorial-policy|privacy-policy|terms|disclaimer|leadership))\.html(?:[\s?]) [NC]
@@ -21,7 +29,9 @@ RewriteCond %{THE_REQUEST} \s/+articles/([^/?]+)\.html(?:[\s?]) [NC]
 RewriteRule ^articles/([^/]+)\.html$ /$1/ [R=301,L,NE]
 
 
-# Redirect four retired overlapping articles to retained, more useful guides.
+# Redirect retired overlapping articles to their retained guides.
+RewriteRule ^anime-between-lectures-and-chai-breaks-inside-indias-college-fan-culture/?$ /how-to-start-an-anime-club-at-your-college-a-practical-plan-for-indian-student-communities/ [R=301,L,NE]
+RewriteRule ^hindi-tamil-telugu-or-japanese-audio-how-language-changes-the-indian-anime-experience/?$ /subtitles-vs-dubs-how-indian-anime-viewers-can-choose-what-works-for-them/ [R=301,L,NE]
 RewriteRule ^this-anime-scene-changed-how-fans-look-at-life/?$ /beyond-power-levels-how-to-analyse-anime-writing-worldbuilding-and-character-growth/ [R=301,L,NE]
 RewriteRule ^the-next-chapter-of-anime-in-india-language-access-local-creators-and-community-growth/?$ /could-india-build-a-bigger-animation-to-anime-pipeline-talent-training-and-industry-challenges/ [R=301,L,NE]
 RewriteRule ^festivals-food-and-family-exploring-everyday-cultural-details-in-anime-and-indian-life/?$ /when-anime-became-a-family-debate-how-indian-viewers-explain-their-favourite-shows-at-home/ [R=301,L,NE]
