@@ -3,12 +3,12 @@
 RewriteEngine On
 
 # Redirect explicit archive aliases to their single canonical route.
-RewriteCond %{THE_REQUEST} \\s/+articles\\.html(?:[\\s?]) [NC]
-RewriteRule ^articles\\.html$ /articles/ [R=301,L,NE]
-RewriteCond %{THE_REQUEST} \\s/+articles/index\\.html(?:[\\s?]) [NC]
-RewriteRule ^articles/index\\.html$ /articles/ [R=301,L,NE]
-RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.html(?:[\\s?]) [NC]
-RewriteRule ^(.*/)?index\\.html$ /$1 [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+articles\.html(?:[\s?]) [NC]
+RewriteRule ^articles\.html$ /articles/ [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+articles/index\.html(?:[\s?]) [NC]
+RewriteRule ^articles/index\.html$ /articles/ [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html(?:[\s?]) [NC]
+RewriteRule ^(.*/)?index\.html$ /$1 [R=301,L,NE]
 
 # Keep clean URLs for the static information pages backed by root-level HTML files.
 # Redirect direct .html requests to the canonical slash URL, then serve the clean route.
@@ -49,19 +49,19 @@ RewriteRule ^([^/]+)/?$ articles/$1.html [L]
 # Keep shared behaviour and search-index files fresh after GitHub deployments.
 # LiteSpeed/Apache honours these headers when mod_headers is enabled.
 <IfModule mod_headers.c>
-  <FilesMatch "^(site-shell|site-fixes)\\.js$">
+  <FilesMatch "^(site-shell|site-fixes)\.js$">
     Header set Cache-Control "no-cache, must-revalidate, max-age=0"
   </FilesMatch>
   # Revalidate CSS used by article sidebars and archive headings on Hostinger.
   # Versioned HTML asset URLs also change when the source is updated.
-  <FilesMatch "^(site-shell|article)\\.css$">
+  <FilesMatch "^(site-shell|article)\.css$">
     Header set Cache-Control "no-cache, must-revalidate, max-age=0"
   </FilesMatch>
   # Refresh AI discovery instructions immediately on Apache/LiteSpeed hosting.
-  <FilesMatch "^(robots|llms)\\.txt$">
+  <FilesMatch "^(robots|llms)\.txt$">
     Header set Cache-Control "no-cache, must-revalidate, max-age=0"
   </FilesMatch>
-  <FilesMatch "^(sitemap|sitemap_index)\\.xml$">
+  <FilesMatch "^(sitemap|sitemap_index)\.xml$">
     Header set Cache-Control "no-cache, must-revalidate, max-age=0"
   </FilesMatch>
   # Article HTML is revalidated so CDN/browser caches cannot retain an old
