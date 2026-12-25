@@ -462,6 +462,27 @@ def list_messages(room_id, user_id, before=None, limit=50):
     return {"messages": rows, "hasMore": len(rows) == page_limit}
 
 
+def public_chat_preview():
+    now = int(time.time())
+    cutoff = datetime.fromtimestamp(now - message_ttl_for_room("global"), timezone.utc).isoformat()
+    page = table.query(
+        KeyConditionExpression=Key("pk").eq("ROOM#global") & Key("sk").between(f"MSG#{cutoff}", "MSG#~"),
+        ScanIndexForward=False,
+        Limit=36
+    )
+    messages = []
+    for item in page.get("Items", []):
+        if item.get("expires_at", 0) <= now or item.get("is_spoiler"):
+            continue
+        body = " ".join(str(item.get("body", "")).split())
+        if not body:
+            continue
+        messages.append({"body": body[:180], "created_at": item.get("created_at", "")})
+        if len(messages) == 3:
+            break
+    return {"online": online_count("global"), "messages": messages}
+
+
 def publish_event(room_id, message):
     endpoint = f"https://{os.environ['EVENTS_API_HTTP_HOST']}/event"
     body = json.dumps({"channel": f"/chat/{room_id}", "events": [json.dumps(message, separators=(",", ":"))]})
@@ -882,6 +903,8 @@ def handle_api(event):
         return response(200, {"user_id": user_id, "token": issue_token(user_id)})
     if path.startswith("/api/moderation/"):
         return moderation_response(event, method, path, body)
+    if path == "/api/public-preview" and method == "GET":
+        return response(200, public_chat_preview())
     user_id = app_user(event)
     if path == "/api/data/export" and method == "GET":
         profile = profile_item(user_id)
