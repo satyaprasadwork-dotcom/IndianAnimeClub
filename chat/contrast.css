@@ -1,0 +1,42 @@
+/* Chat-page contrast guard: keep dark chat panels readable alongside IAC's light site shell. */
+body.chat-page {
+  --ink: #fff7ec !important;
+  --ink-soft: #c7d9e6 !important;
+  --muted: #b6c9d8 !important;
+}
+
+body.chat-page .topbar .breadcrumbs {
+  color: #31506a !important;
+}
+body.chat-page .topbar .breadcrumbs .breadcrumb-slash {
+  color: #607d95 !important;
+}
+body.chat-page .topbar .breadcrumbs strong {
+  color: #07182b !important;
+}
+
+body.chat-page .rail-title-row h2 {
+  color: #fff7ec !important;
+}
+body.chat-page .room-guidance {
+  border-color: rgba(34, 228, 255, .2) !important;
+  background: #103452 !important;
+}
+body.chat-page .room-guidance .side-label {
+  color: #22e4ff !important;
+}
+body.chat-page .room-guidance p {
+  color: #c7d9e6 !important;
+}
+
+body.chat-page .club-info h2,
+body.chat-page .club-info-answers dt {
+  color: #fff7ec !important;
+}
+body.chat-page .club-info p,
+body.chat-page .club-info-answers dd {
+  color: #c7d9e6 !important;
+}
+body.chat-page .club-info-answers dl > div {
+  border-top-color: rgba(34, 228, 255, .2) !important;
+}
