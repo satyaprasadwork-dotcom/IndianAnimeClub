@@ -54,4 +54,4 @@ The production chat table, attachment bucket, and both signing secrets use Cloud
 
 ## Public homepage chat preview
 
-The unauthenticated `GET /api/public-preview` route returns only the current online count and up to three recent, unmarked Global Chat text messages. It omits display names, attachments, message IDs, and messages marked as spoilers. The existing WAF rate limit protects the public read route; message expiry follows the Global Chat 12-hour retention period.
+The unauthenticated `GET /api/public-preview` route returns only the current online count and up to three recent Global Chat text messages. It omits display names, attachments, and message IDs. The existing WAF rate limit protects the public read route; message expiry follows the Global Chat 12-hour retention period.
