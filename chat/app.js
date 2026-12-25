@@ -463,7 +463,7 @@
     disableChatControls();
     const config = window.IAC_CHAT_CONFIG || {};
     if (!config.chatApiUrl || !config.eventsApiId) {
-      showConnectionState("Live chat is not connected", "The AWS chat backend is not configured yet.");
+      showConnectionState("Live chat is not connected", "The IAC chat backend is not configured yet.");
       state.connecting = false;
       return false;
     }
