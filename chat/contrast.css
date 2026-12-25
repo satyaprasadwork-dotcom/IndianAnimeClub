@@ -71,3 +71,12 @@ body.chat-page .create-form textarea,
 body.chat-page .create-form select {
   color: #07182b;
 }
+
+
+/* Keep the home link readable on the light chat header. */
+body.chat-page .topbar .iac-home-link {
+  color: #07182b !important;
+}
+body.chat-page .topbar .iac-home-link:hover {
+  color: #005d7a !important;
+}
