@@ -39,30 +39,12 @@ jobs:
           "$RUNNER_TEMP/cfn-lint/bin/pip" install --disable-pip-version-check "cfn-lint==1.64.0"
           "$RUNNER_TEMP/cfn-lint/bin/cfn-lint" -t /tmp/iac-production-template.json
 
-      - name: Install cfn-guard 3.1.2 and AWS rules
+      - name: Install cfn-guard 3.1.2 and run the checked-in AWS rules
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/cfn-guard" "$RUNNER_TEMP/cfn-guard-rules"
-          curl -fsSL "https://github.com/aws-cloudformation/cloudformation-guard/releases/download/3.1.2/cfn-guard-v3-x86_64-ubuntu-latest.tar.gz" | tar -xz -C "$RUNNER_TEMP/cfn-guard"
-          curl -fsSL "https://raw.githubusercontent.com/aws-cloudformation/aws-guard-rules-registry/main/rules/aws/amazon_s3/s3_bucket_level_public_access_prohibited.guard" -o "$RUNNER_TEMP/cfn-guard-rules/public-access.guard"
-          curl -fsSL "https://raw.githubusercontent.com/aws-cloudformation/aws-guard-rules-registry/main/rules/aws/amazon_s3/s3_bucket_server_side_encryption_enabled.guard" -o "$RUNNER_TEMP/cfn-guard-rules/encryption.guard"
-          curl -fsSL "https://raw.githubusercontent.com/aws-cloudformation/aws-guard-rules-registry/main/rules/aws/amazon_s3/s3_bucket_ssl_requests_only.guard" -o "$RUNNER_TEMP/cfn-guard-rules/tls.guard"
-          cat > "$RUNNER_TEMP/cfn-guard-rules/chat-retention.guard" <<'GUARD'
-          rule CHAT_TABLE_RETAINED {
-            Resources.ChatTable.DeletionPolicy == 'Retain'
-            Resources.ChatTable.UpdateReplacePolicy == 'Retain'
-          }
-          rule CHAT_MEDIA_RETAINED {
-            Resources.MediaBucket.DeletionPolicy == 'Retain'
-            Resources.MediaBucket.UpdateReplacePolicy == 'Retain'
-          }
-          rule CHAT_SECRETS_RETAINED {
-            Resources.SessionSecret.DeletionPolicy == 'Retain'
-            Resources.SessionSecret.UpdateReplacePolicy == 'Retain'
-            Resources.ModeratorSecret.DeletionPolicy == 'Retain'
-            Resources.ModeratorSecret.UpdateReplacePolicy == 'Retain'
-          }
-          GUARD
+          mkdir -p "$RUNNER_TEMP/cfn-guard"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 "https://github.com/aws-cloudformation/cloudformation-guard/releases/download/3.1.2/cfn-guard-v3-x86_64-ubuntu-latest.tar.gz" -o "$RUNNER_TEMP/cfn-guard/release.tar.gz"
+          tar -xzf "$RUNNER_TEMP/cfn-guard/release.tar.gz" -C "$RUNNER_TEMP/cfn-guard"
           guard_bin=$(find "$RUNNER_TEMP/cfn-guard" -type f -name 'cfn-guard*' -print -quit)
           if [ -z "$guard_bin" ]; then
             echo "Extracted archive contents:"
@@ -71,4 +53,4 @@ jobs:
           fi
           chmod +x "$guard_bin"
           "$guard_bin" --version
-          "$guard_bin" validate --rules "$RUNNER_TEMP/cfn-guard-rules" --data /tmp/iac-production-template.json
+          "$guard_bin" validate --rules chat-backend/guard-rules --data /tmp/iac-production-template.json
