@@ -25,6 +25,8 @@ The script creates the indiananimeclub-chat-preview stack and its separate opera
 
 For a production deployment, run the script with -Environment production after reviewing the preview deployment. The production stack uses distinct resource names and secrets. The script does not deploy the website or modify Hostinger/GitHub Pages settings.
 
+For production, pass the CloudFormation execution role ARN to `-CloudFormationRoleArn`, for example `arn:aws:iam::<ACCOUNT_ID>:role/indiananimeclub-chat-production-cloudformation-execution`. That role trusts only CloudFormation requests for the IAC production chat and monitoring stacks and remains in place for future stack updates. Its policy scopes resources where AWS exposes resource-level controls.
+
 ## Moderator access
 
 The moderator page is /chat/moderation/. It asks for the moderator key stored in AWS Secrets Manager under the stack output ModeratorSecretArn. Share that key only with trusted moderators and do not put it in source control. The console supports reviewing reports and removing a message or dismissing a report.
