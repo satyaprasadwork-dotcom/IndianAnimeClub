@@ -34,3 +34,7 @@ The deployment script writes window.IAC_CHAT_CONFIG in chat/config.js with the A
 ## Isolation
 
 The stack has an independent data table and media bucket and the handler allows the canonical https://indiananimeclub.com origin. Separate deployments prevent accidental room and attachment sharing with USA Anime Club.
+
+## Storage lifecycle and protection
+
+The production chat table, attachment bucket, and both signing secrets use CloudFormation Retain policies so a stack deletion or replacement cannot silently remove chat data or invalidate guest sessions. S3 public access is blocked and a bucket policy denies requests over HTTP. S3 versioning intentionally remains disabled because the chat expiry and privacy deletion workflows remove attachment objects; versioning without a noncurrent-version lifecycle would preserve deleted media.
