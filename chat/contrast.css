@@ -61,3 +61,13 @@ body.chat-page .suggestions-empty {
 body.chat-page .message-avatar {
   color: #07182b !important;
 }
+
+
+/* Keep typed text readable in light chat forms on the dark page. */
+body.chat-page .name-form input,
+body.chat-page .invite-form input,
+body.chat-page .create-form input,
+body.chat-page .create-form textarea,
+body.chat-page .create-form select {
+  color: #07182b;
+}
