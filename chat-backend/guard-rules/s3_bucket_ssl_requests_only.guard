@@ -7,6 +7,7 @@
 #
 # Description:
 #   Checks if Amazon S3 buckets have policies that require requests to use Secure Socket Layer (SSL).
+#   The guard predicate compares the CloudFormation IAM condition value as the JSON string 'false'.
 #
 # Reports on:
 #    AWS::S3::BucketPolicy
@@ -37,7 +38,7 @@ let ssl_secure_bucket_policies = %s3_buckets_policies_ssl_requests_only[
     some Statement[*] {
       Effect == 'Deny'
       Condition {
-        Bool.'aws:SecureTransport' == false
+        Bool.'aws:SecureTransport' == 'false'
       }
     }
   }
