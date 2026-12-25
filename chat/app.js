@@ -46,7 +46,6 @@
     loadingOlder: false,
     toastTimer: null,
     pendingFile: null,
-    pendingSpoiler: false,
     pendingObjectUrl: null,
     mediaUrls: new Map(),
     mediaRequests: new Map(),
@@ -59,7 +58,7 @@
   const els = {
     roomList: $("#roomList"), messages: $("#messages"), roomTitle: $("#roomTitle"), roomDescription: $("#roomDescription"), roomEmoji: $("#roomEmoji"),
     roomEyebrow: $("#roomEyebrow"), crumbRoom: $("#crumbRoom"), roomPrivacy: $("#roomPrivacy"), heroOnline: $("#heroOnline"), topOnline: $("#topOnline"), expireNote: $("#expireNote"),
-    suggestedRooms: $("#suggestedRooms"), roomGrid: $("#roomGrid"), chatView: $("#chatView"), directoryView: $("#directoryView"), messageInput: $("#messageInput"), spoilerButton: $("#spoilerButton"), charCount: $("#charCount"),
+    suggestedRooms: $("#suggestedRooms"), roomGrid: $("#roomGrid"), chatView: $("#chatView"), directoryView: $("#directoryView"), messageInput: $("#messageInput"), charCount: $("#charCount"),
     nameModal: $("#nameModal"), nameSuggestions: $("#nameSuggestions"), nameInput: $("#nameInput"), nameError: $("#nameError"), toast: $("#toast"),
     createModal: $("#createModal"), inviteModal: $("#inviteModal"), sidebar: $("#sidebar"), mobileScrim: $("#mobileScrim"),
     attachInput: $("#attachInput"), gifInput: $("#gifInput"), attachmentPreview: $("#attachmentPreview"), attachmentThumb: $("#attachmentThumb"), attachmentLabel: $("#attachmentLabel"),
@@ -242,20 +241,15 @@
   function renderMessage(message) {
     const name = message.display_name || message.profile?.display_name || "Anime fan";
     const color = message.avatar_color || palettes[Math.abs(hash(name)) % palettes.length];
-    let content;
-    if (message.is_spoiler && !message.revealed) {
-      content = `<div class="spoiler-card"><strong>Spoiler hidden</strong><button type="button" data-reveal="${escapeHtml(message.id)}">Show</button></div>`;
-    } else {
-      const safeBody = escapeHtml(message.body || "").replace(/\n/g, "<br>").replace(/(@[\w-]+)/g, '<span class="mention">$1</span>');
-      const media = message.media_path
-        ? `<figure class="message-media ${message.media_kind === "gif" ? "is-gif" : ""}"><img data-media-path="${escapeHtml(message.media_path)}" alt="${message.media_kind === "gif" ? "Shared GIF" : "Shared image"}" loading="lazy" /></figure>`
-        : "";
-      content = `${safeBody ? `<div class="message-body ${message.is_spoiler ? "spoiler-reveal" : ""}">${safeBody}</div>` : ""}${media}`;
-    }
+    const safeBody = escapeHtml(message.body || "").replace(/\n/g, "<br>").replace(/(@[\w-]+)/g, '<span class="mention">$1</span>');
+    const media = message.media_path
+      ? `<figure class="message-media ${message.media_kind === "gif" ? "is-gif" : ""}"><img data-media-path="${escapeHtml(message.media_path)}" alt="${message.media_kind === "gif" ? "Shared GIF" : "Shared image"}" loading="lazy" /></figure>`
+      : "";
+    const content = `${safeBody ? `<div class="message-body">${safeBody}</div>` : ""}${media}`;
     const badge = message.badge ? `<span class="message-badge">${escapeHtml(message.badge)}</span>` : "";
     const reactionButtons = renderReactionButtons(message);
     const ownMessage = message.user_id && state.user && String(message.user_id) === String(state.user.id);
-    const reply = message.reply_to ? `<button class="message-quote" type="button" data-quote-message="${escapeHtml(message.reply_to.id)}"><strong>↩ ${escapeHtml(message.reply_to.display_name || "Anime fan")}</strong><span>${escapeHtml(message.reply_to.is_spoiler ? "Spoiler message" : message.reply_to.body || (message.reply_to.media_kind ? "Shared media" : ""))}</span></button>` : "";
+    const reply = message.reply_to ? `<button class="message-quote" type="button" data-quote-message="${escapeHtml(message.reply_to.id)}"><strong>↩ ${escapeHtml(message.reply_to.display_name || "Anime fan")}</strong><span>${escapeHtml(message.reply_to.body || (message.reply_to.media_kind ? "Shared media" : ""))}</span></button>` : "";
     return `<article class="chat-message ${ownMessage ? "from-me" : ""}" data-message-row="${escapeHtml(message.id)}"><span class="message-avatar" style="--avatar-bg:${escapeHtml(color)}">${escapeHtml(name.trim().charAt(0).toUpperCase() || "•")}</span><div class="message-main"><div class="message-head"><strong class="message-name">${escapeHtml(name)}</strong>${badge}<time class="message-time" datetime="${escapeHtml(message.created_at)}">${formatTime(message.created_at)}</time></div><div class="message-content-row"><div class="message-bubble">${reply}${content}</div><div class="message-actions"><button class="message-action" type="button" aria-label="Reply to message" data-reply="${escapeHtml(message.id)}">↩</button><button class="message-action" type="button" aria-label="Copy message" data-copy-message="${escapeHtml(message.id)}">⧉</button><button class="message-action" type="button" aria-label="Choose reaction" data-open-reactions="${escapeHtml(message.id)}">☺</button><button class="message-action" type="button" aria-label="React with a heart" data-quick-reaction="❤️" data-message="${escapeHtml(message.id)}">♡</button><button class="message-action" type="button" aria-label="Report message" data-report="${escapeHtml(message.id)}">···</button></div></div>${reactionButtons ? `<div class="message-reactions">${reactionButtons}</div>` : ""}</div></article>`;
   }
 
@@ -587,7 +581,7 @@
   async function loadLiveMessages(roomId) {
     if (!state.chat) return;
     const cutoff = new Date(Date.now() - messageRetentionMs(roomId)).toISOString();
-    const { data, error } = await state.chat.from("messages").select("id,room_id,user_id,display_name,body,is_spoiler,media_path,media_kind,reactions,reply_to,created_at").eq("room_id", roomId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await state.chat.from("messages").select("id,room_id,user_id,display_name,body,media_path,media_kind,reactions,reply_to,created_at").eq("room_id", roomId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(50);
     if (error) {
       console.error(error);
       showToast("Messages didn’t load. Try again shortly.");
@@ -610,7 +604,7 @@
     const beforeTop = els.messages.scrollTop;
     const cutoff = new Date(Date.now() - messageRetentionMs(roomId)).toISOString();
     const oldest = rows[0];
-    const { data, error } = await state.chat.from("messages").select("id,room_id,user_id,display_name,body,is_spoiler,media_path,media_kind,reactions,reply_to,created_at").eq("room_id", roomId).gte("created_at", cutoff).lt("created_at", oldest.created_at).order("created_at", { ascending: false }).limit(50);
+    const { data, error } = await state.chat.from("messages").select("id,room_id,user_id,display_name,body,media_path,media_kind,reactions,reply_to,created_at").eq("room_id", roomId).gte("created_at", cutoff).lt("created_at", oldest.created_at).order("created_at", { ascending: false }).limit(50);
     if (error) {
       showToast("Older messages couldn’t load. Try again in a moment.");
       state.loadingOlder = false;
@@ -633,7 +627,7 @@
     state.livePollInFlight = true;
     try {
       const cutoff = new Date(Date.now() - messageRetentionMs(roomId)).toISOString();
-      const { data, error } = await state.chat.from("messages").select("id,room_id,user_id,display_name,body,is_spoiler,media_path,media_kind,reactions,reply_to,created_at").eq("room_id", roomId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(50);
+      const { data, error } = await state.chat.from("messages").select("id,room_id,user_id,display_name,body,media_path,media_kind,reactions,reply_to,created_at").eq("room_id", roomId).gte("created_at", cutoff).order("created_at", { ascending: false }).limit(50);
       if (error?.status === 401) {
         state.chat?.auth.clearSession();
         state.chat = null;
@@ -719,7 +713,7 @@
   }
 
   function liveMessageContentChanged(existing, incoming) {
-    const fields = ["room_id", "user_id", "display_name", "avatar_color", "badge", "created_at", "body", "is_spoiler", "media_path", "media_kind"];
+    const fields = ["room_id", "user_id", "display_name", "avatar_color", "badge", "created_at", "body", "media_path", "media_kind"];
     if (fields.some(key => Object.prototype.hasOwnProperty.call(incoming, key) && existing[key] !== incoming[key])) return true;
     if (Object.prototype.hasOwnProperty.call(incoming, "reply_to") && stableJson(existing.reply_to || null) !== stableJson(incoming.reply_to || null)) return true;
     if (incoming.profile?.display_name !== undefined && existing.profile?.display_name !== incoming.profile.display_name) return true;
@@ -865,7 +859,7 @@
       const { error: uploadError } = await state.chat.storage.from("chat-media").upload(mediaPath, file, { cacheControl: "0", upsert: false, contentType: mediaType });
       if (uploadError) { showToast("That image couldn’t upload. Try again."); return false; }
     }
-    const { data, error } = await state.chat.rpc("send_message", { p_room_id: state.activeRoomId, p_body: text, p_is_spoiler: state.pendingSpoiler, p_media_path: mediaPath, p_media_kind: mediaKind, p_reply_to_id: state.replyTo?.id || null });
+    const { data, error } = await state.chat.rpc("send_message", { p_room_id: state.activeRoomId, p_body: text, p_media_path: mediaPath, p_media_kind: mediaKind, p_reply_to_id: state.replyTo?.id || null });
     if (error) {
       if (mediaPath) await state.chat.storage.from("chat-media").remove([mediaPath]);
       showToast(error.message?.includes("rate") ? "Slow down a sec — let the room catch up." : "That message couldn’t be sent. Try again.");
@@ -874,9 +868,6 @@
     const row = Array.isArray(data) ? data[0] : data;
     if (row) upsertLiveMessage(row);
     clearPendingAttachment();
-    state.pendingSpoiler = false;
-    els.spoilerButton.setAttribute("aria-pressed", "false");
-    els.spoilerButton.setAttribute("aria-label", "Mark message as a spoiler");
     state.replyTo = null;
     renderReplyPreview();
     return true;
@@ -1028,7 +1019,7 @@
     if (replyButton) {
       const message = activeMessages().find(row => String(row.id) === replyButton.dataset.reply);
       if (message) {
-        state.replyTo = { id: message.id, display_name: message.display_name || "Anime fan", body: message.is_spoiler ? "Spoiler message" : (message.body || (message.media_kind ? "Shared media" : "")) };
+        state.replyTo = { id: message.id, display_name: message.display_name || "Anime fan", body: message.body || (message.media_kind ? "Shared media" : "") };
         renderReplyPreview();
         els.messageInput.focus();
       }
@@ -1046,12 +1037,6 @@
     if (copyButton) {
       const message = activeMessages().find(row => String(row.id) === copyButton.dataset.copyMessage);
       if (message) copyText(message.body || message.media_path || "", "Message copied");
-      return;
-    }
-    const reveal = event.target.closest("[data-reveal]");
-    if (reveal) {
-      const message = activeMessages().find(row => String(row.id) === reveal.dataset.reveal);
-      if (message) { message.revealed = true; renderMessages(false); }
       return;
     }
     const reaction = event.target.closest("[data-reaction], [data-quick-reaction]");
@@ -1297,12 +1282,6 @@
     });
     $("#attachButton").addEventListener("click", () => els.attachInput.click());
     $("#gifButton").addEventListener("click", () => els.gifInput.click());
-    els.spoilerButton.addEventListener("click", () => {
-      state.pendingSpoiler = !state.pendingSpoiler;
-      els.spoilerButton.setAttribute("aria-pressed", String(state.pendingSpoiler));
-      els.spoilerButton.setAttribute("aria-label", state.pendingSpoiler ? "Remove spoiler mark" : "Mark message as a spoiler");
-      els.messageInput.focus();
-    });
     els.attachInput.addEventListener("change", () => selectAttachment(els.attachInput.files?.[0], "image"));
     els.gifInput.addEventListener("change", () => selectAttachment(els.gifInput.files?.[0], "gif"));
     $("#clearAttachment").addEventListener("click", clearPendingAttachment);
