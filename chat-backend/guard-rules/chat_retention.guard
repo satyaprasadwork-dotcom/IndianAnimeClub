@@ -1,0 +1,16 @@
+rule CHAT_TABLE_RETAINED {
+  Resources.ChatTable.DeletionPolicy == 'Retain'
+  Resources.ChatTable.UpdateReplacePolicy == 'Retain'
+}
+
+rule CHAT_MEDIA_RETAINED {
+  Resources.MediaBucket.DeletionPolicy == 'Retain'
+  Resources.MediaBucket.UpdateReplacePolicy == 'Retain'
+}
+
+rule CHAT_SECRETS_RETAINED {
+  Resources.SessionSecret.DeletionPolicy == 'Retain'
+  Resources.SessionSecret.UpdateReplacePolicy == 'Retain'
+  Resources.ModeratorSecret.DeletionPolicy == 'Retain'
+  Resources.ModeratorSecret.UpdateReplacePolicy == 'Retain'
+}
