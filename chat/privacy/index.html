@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#06182c"><meta name="description" content="Manage or export your Indian Anime Club live chat guest data."><meta name="robots" content="index,follow"><link rel="canonical" href="https://indiananimeclub.com/chat/privacy/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/chat/styles.css?v=iac-chat-v1"><title>Chat privacy and data controls | Indian Anime Club</title></head>
+<body class="iac-info-page"><div class="iac-info-shell"><header class="iac-info-header"><a class="iac-info-brand" href="/"><span class="iac-info-brand-mark">IAC</span><span>Indian Anime Club</span></a><nav class="iac-info-nav" aria-label="Page links"><a href="/chat/">Back to chat</a><a href="/privacy-policy/">Site privacy policy</a></nav></header>
+<main class="iac-info-main"><div class="iac-info-kicker">LIVE CHAT · PRIVACY</div><h1>Your guest data</h1><p>Chat does not require an email address or password. Your guest session is stored in this browser so you can keep your display name and group memberships. Use these controls in the same browser and guest session that you used to chat.</p>
+<section class="iac-info-card" aria-labelledby="included-title"><h2 id="included-title">What the controls cover</h2><p>Export downloads the guest profile and current memberships, active invites you created, reports you submitted, and your messages that are still within the retention window. Delete removes your profile, memberships, active invites, authored messages and attachments still available, reactions, and submitted reports. A room may remain for its other members with the creator shown as “deleted guest”.</p><div class="iac-info-actions"><button class="primary-button" id="exportData" type="button">Download my chat data</button><button class="secondary-button" id="deleteData" type="button">Delete my guest data</button></div><p class="iac-info-status" id="exportStatus" role="status" aria-live="polite"></p><p class="iac-info-status" id="deleteStatus" role="status" aria-live="polite"></p></section>
+<h2>Retention and storage</h2><ul><li>Global Chat messages and attachments: 12 hours.</li><li>Group Chat messages and attachments: 24 hours.</li><li>Reports: up to 30 days; private invitations: 7 days; presence expires after 90 seconds without a heartbeat.</li><li>Guest session tokens can remain valid for up to 12 months. Clearing browser storage or switching devices can make a guest session unavailable.</li></ul>
+<h2>Use chat with care</h2><p>Do not post passwords, contact details, or other information you would not want copied. Public room content can be seen by other members. Chat data is processed by the Indian Anime Club chat service in AWS; the IAC website privacy policy explains other site services.</p><p>If you do not see a guest session, open <a href="/chat/">Live Chat</a> in this browser and reconnect before using the controls. For help, use the <a href="/contact/">contact page</a>.</p></main></div>
+<script src="/chat/config.js?v=iac-chat-v1"></script><script>
+(() => {
+ const key = "iac.guest-session.v1";
+ const base = String(window.IAC_CHAT_CONFIG?.chatApiUrl || "").replace(/\/+$/, "");
+ const status = (id, message) => { document.getElementById(id).textContent = message; };
+ const request = async (path, options = {}) => {
+  const current = JSON.parse(localStorage.getItem(key) || "null");
+  if (!current?.access_token) throw new Error("Open Live Chat in this browser and connect a guest session first.");
+  if (!base) throw new Error("The IAC chat backend has not been configured yet.");
+  const result = await fetch(base + path, {method: options.method || "GET",headers: {authorization: current.access_token,"content-type":"application/json"},body: options.body ? JSON.stringify(options.body) : undefined,cache:"no-store"});
+  const data = await result.json().catch(() => ({}));
+  if (!result.ok) throw new Error(data.error || "The request could not be completed.");
+  return data;
+ };
+ document.getElementById("exportData").addEventListener("click", async () => {
+  status("exportStatus","Preparing your export…");
+  try {
+   const data = await request("/api/data/export");
+   const rooms = ["global",...data.memberships.map(item=>item.room_id)].filter((id,index,all)=>all.indexOf(id)===index);
+   const messages=[];
+   for(const roomId of rooms){
+    let before="";
+    for(let page=0;page<1000;page++){
+     const query=new URLSearchParams({limit:"50"});if(before)query.set("before",before);
+     const result=await request("/api/rooms/"+encodeURIComponent(roomId)+"/messages?"+query);
+     const rows=result.messages||[];messages.push(...rows.filter(row=>row.user_id===data.guest.id));
+     if(!result.hasMore||!rows.length)break;before=rows[0].created_at;
+    }
+   }
+   const payload={...data,messages,exported_at:new Date().toISOString()};
+   const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+   const link=document.createElement("a");link.href=url;link.download="indiananimeclub-guest-data.json";link.click();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);status("exportStatus","Your JSON export is ready.");
+  }catch(error){status("exportStatus",error.message);}
+ });
+ document.getElementById("deleteData").addEventListener("click",async()=>{
+  if(!window.confirm("Delete this guest profile, memberships, authored messages, reactions, uploads, invites, and submitted reports? This cannot be undone."))return;
+  status("deleteStatus","Deleting your guest data…");
+  try{await request("/api/data",{method:"DELETE"});localStorage.removeItem(key);status("deleteStatus","Your guest data has been deleted.");setTimeout(()=>{window.location.href="/chat/";},1500);}
+  catch(error){status("deleteStatus",error.message);}
+ });
+})();
+</script></body></html>

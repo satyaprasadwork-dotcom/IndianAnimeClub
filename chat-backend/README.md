@@ -1,0 +1,36 @@
+# Indian Anime Club live chat backend
+
+This is a separately deployed IAC chat service adapted from the USA Anime Club implementation. It uses its own AWS CloudFormation stack, DynamoDB table, private media bucket, AppSync Events API, session secrets, and moderator secret. The IAC site never points to the USA Anime Club API.
+
+## Components
+
+- API Gateway REST API and Python Lambda for guest sessions, profiles, rooms, invites, messages, reactions, reports, presence, data export/deletion, media grants, and moderator review.
+- AppSync Events and a Lambda authorizer for live room events.
+- DynamoDB for chat state and a private S3 bucket for attachments.
+- EventBridge expiry sweep, WAF rate limit, API throttling, and CloudWatch dashboard/alarms.
+
+Global messages and attachments last 12 hours. Group messages and attachments last 24 hours. Reports last up to 30 days, private invites 7 days, and presence expires after 90 seconds without a heartbeat. Guest session tokens may remain valid for up to 12 months. Profile, membership, and room lifetime is not time limited; guests can use the chat privacy page to export or delete their data.
+
+## Deploying a separate stack
+
+Prerequisites: AWS CLI configured for the IAC AWS account and region, and PowerShell 7 or Windows PowerShell. This repository does not contain AWS credentials.
+
+From the repository root, deploy a preview stack first:
+
+    powershell -ExecutionPolicy Bypass -File .\scripts\deploy-iac-chat-backend.ps1 -Environment preview -Profile YOUR_AWS_PROFILE -Region ap-south-1
+
+The script creates the indiananimeclub-chat-preview stack and its separate operations stack, then writes public API endpoint values to chat/config.js. Review that file and commit it to the same branch before publishing the static frontend. It contains endpoint identifiers only; do not put moderator or session secrets in it.
+
+For a production deployment, run the script with -Environment production after reviewing the preview deployment. The production stack uses distinct resource names and secrets. The script does not deploy the website or modify Hostinger/GitHub Pages settings.
+
+## Moderator access
+
+The moderator page is /chat/moderation/. It asks for the moderator key stored in AWS Secrets Manager under the stack output ModeratorSecretArn. Share that key only with trusted moderators and do not put it in source control. The console supports reviewing reports and removing a message or dismissing a report.
+
+## Frontend configuration
+
+The deployment script writes window.IAC_CHAT_CONFIG in chat/config.js with the API URL, AppSync Events API ID/hosts, and region. These values are public client configuration. A blank file means the backend has not been provisioned yet; the chat UI reports that service configuration is missing.
+
+## Isolation
+
+The stack has an independent data table and media bucket and the handler allows the canonical https://indiananimeclub.com origin. Separate deployments prevent accidental room and attachment sharing with USA Anime Club.
