@@ -15,6 +15,8 @@ $configPath = Join-Path $projectRoot "chat\config.js"
 $generatedPath = Join-Path $env:TEMP ("iac-chat-template-" + [guid]::NewGuid().ToString("N") + ".json")
 $stackName = "indiananimeclub-chat-$Environment"
 $operationsStackName = "indiananimeclub-chat-operations-$Environment"
+$stagingBucket = $null
+$stagingBucketCreated = $false
 
 try {
   $templateJson = (Get-Content -LiteralPath $templatePath -Raw).Replace("preview", $Environment)
@@ -24,7 +26,48 @@ try {
   $generatedJson = $template | ConvertTo-Json -Depth 100
   [System.IO.File]::WriteAllText($generatedPath, $generatedJson, [System.Text.UTF8Encoding]::new($false))
 
-  $deployArgs = @("cloudformation", "deploy", "--stack-name", $stackName, "--template-file", $generatedPath, "--region", $Region, "--capabilities", "CAPABILITY_IAM", "--no-fail-on-empty-changeset", "--tags", "Product=indiananimeclub", "Environment=$Environment")
+  # Inline Lambda source makes the generated template larger than CloudFormation's 51,200-byte direct body limit.
+  $identityArgs = @("sts", "get-caller-identity", "--query", "Account", "--output", "text", "--region", $Region)
+  if ($Profile) { $identityArgs += @("--profile", $Profile) }
+  $accountId = (& aws @identityArgs).Trim()
+  if ($LASTEXITCODE -ne 0 -or -not $accountId) { throw "Could not determine the AWS account for the temporary template bucket." }
+
+  $stagingBucket = ("iac-chat-cfn-$Environment-$accountId-" + [guid]::NewGuid().ToString("N").Substring(0, 12)).ToLowerInvariant()
+  $createBucketArgs = @("s3api", "create-bucket", "--bucket", $stagingBucket, "--region", $Region)
+  if ($Region -ne "us-east-1") { $createBucketArgs += @("--create-bucket-configuration", "LocationConstraint=$Region") }
+  if ($Profile) { $createBucketArgs += @("--profile", $Profile) }
+  & aws @createBucketArgs | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Could not create the private CloudFormation template staging bucket." }
+  $stagingBucketCreated = $true
+
+  $publicBlockArgs = @("s3api", "put-public-access-block", "--bucket", $stagingBucket, "--public-access-block-configuration", "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true", "--region", $Region)
+  if ($Profile) { $publicBlockArgs += @("--profile", $Profile) }
+  & aws @publicBlockArgs | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Could not block public access on the staging bucket." }
+
+  $encryptionJson = @{ Rules = @(@{ ApplyServerSideEncryptionByDefault = @{ SSEAlgorithm = "AES256" } }) } | ConvertTo-Json -Depth 10 -Compress
+  $encryptionArgs = @("s3api", "put-bucket-encryption", "--bucket", $stagingBucket, "--server-side-encryption-configuration", $encryptionJson, "--region", $Region)
+  if ($Profile) { $encryptionArgs += @("--profile", $Profile) }
+  & aws @encryptionArgs | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Could not encrypt the staging bucket." }
+
+  $stagingPolicyJson = @{
+    Version = "2012-10-17"
+    Statement = @(@{
+      Sid = "DenyInsecureTransport"
+      Effect = "Deny"
+      Principal = "*"
+      Action = "s3:*"
+      Resource = @("arn:aws:s3:::$stagingBucket", "arn:aws:s3:::$stagingBucket/*")
+      Condition = @{ Bool = @{ "aws:SecureTransport" = "false" } }
+    })
+  } | ConvertTo-Json -Depth 10 -Compress
+  $policyArgs = @("s3api", "put-bucket-policy", "--bucket", $stagingBucket, "--policy", $stagingPolicyJson, "--region", $Region)
+  if ($Profile) { $policyArgs += @("--profile", $Profile) }
+  & aws @policyArgs | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Could not require TLS on the staging bucket." }
+
+  $deployArgs = @("cloudformation", "deploy", "--stack-name", $stackName, "--template-file", $generatedPath, "--s3-bucket", $stagingBucket, "--region", $Region, "--capabilities", "CAPABILITY_IAM", "--no-fail-on-empty-changeset", "--tags", "Product=indiananimeclub", "Environment=$Environment")
   if ($Profile) { $deployArgs += @("--profile", $Profile) }
   & aws @deployArgs
   if ($LASTEXITCODE -ne 0) { throw "IAC chat CloudFormation deployment failed." }
@@ -65,5 +108,11 @@ window.IAC_CHAT_CONFIG = {
   Write-Output "Chat API: $apiUrl"
 }
 finally {
+  if ($stagingBucketCreated -and $stagingBucket) {
+    $cleanupArgs = @("s3", "rb", "s3://$stagingBucket", "--force", "--region", $Region)
+    if ($Profile) { $cleanupArgs += @("--profile", $Profile) }
+    & aws @cleanupArgs | Out-Null
+  }
   Remove-Item -LiteralPath $generatedPath -Force -ErrorAction SilentlyContinue
 }
+
