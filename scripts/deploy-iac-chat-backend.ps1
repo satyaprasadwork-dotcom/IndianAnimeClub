@@ -21,7 +21,8 @@ try {
   $template = $templateJson | ConvertFrom-Json
   $template.Resources.ChatHandler.Properties.Code.ZipFile = Get-Content -LiteralPath $handlerPath -Raw
   $template.Resources.EventAuthorizer.Properties.Code.ZipFile = Get-Content -LiteralPath $authorizerPath -Raw
-  $template | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $generatedPath -Encoding utf8
+  $generatedJson = $template | ConvertTo-Json -Depth 100
+  [System.IO.File]::WriteAllText($generatedPath, $generatedJson, [System.Text.UTF8Encoding]::new($false))
 
   $deployArgs = @("cloudformation", "deploy", "--stack-name", $stackName, "--template-file", $generatedPath, "--region", $Region, "--capabilities", "CAPABILITY_IAM", "--no-fail-on-empty-changeset", "--tags", "Product=indiananimeclub", "Environment=$Environment")
   if ($Profile) { $deployArgs += @("--profile", $Profile) }
