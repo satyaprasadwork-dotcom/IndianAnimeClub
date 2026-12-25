@@ -514,7 +514,7 @@
         if (claimError) {
           if (/taken|already in use/i.test(claimError.message || "")) {
             displayName = "";
-            state.nameConflictMessage = "That username is already in use. Please choose another.";
+            state.nameConflictMessage = "That username is already taken. Please choose a different one.";
           } else {
             throw claimError;
           }
@@ -835,7 +835,7 @@
     const { data, error } = await state.chat.rpc("claim_display_name", { p_display_name: clean });
     if (error || !data) {
       const nameIsTaken = /taken|already in use/i.test(error?.message || "");
-      els.nameError.textContent = nameIsTaken || data === false ? "That username is already in use. Please choose another." : "That name didn’t stick. Try again.";
+      els.nameError.textContent = nameIsTaken || data === false ? "That username is already taken. Please choose a different one." : "That name didn’t stick. Try again.";
       return false;
     }
     setUser(clean, state.user.id);
