@@ -1394,3 +1394,34 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .moderation-empty,.data-tool-status{color:#b6c9d8}
 
 .spoiler-tool{flex-basis:35px;width:35px;font-size:10px;font-weight:900;letter-spacing:-.03em}.spoiler-tool[aria-pressed="true"]{color:#071c33;background:#ff5a1f}.spoiler-tool[aria-pressed="true"]:hover{color:#071c33;background:#ff7b4d}
+/* Make the live online count easy to spot in the chat toolbar. */
+.top-actions .top-presence {
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 2px solid #22e4ff;
+  border-radius: 999px;
+  color: #fff7ec;
+  background: #0c2a4a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 4px 12px rgba(7,28,51,.14);
+}
+.top-actions .top-presence i {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  background: #b6ff3b;
+  box-shadow: 0 0 0 3px rgba(182,255,59,.25);
+}
+.top-actions .top-presence #topOnline {
+  color: #fff7ec;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+@media (max-width: 500px) {
+  .top-actions .top-presence { gap: 8px; min-height: 36px; padding: 0 10px; font-size: 13px; }
+  .top-actions .top-presence #topOnline { font-size: 14px; }
+}
