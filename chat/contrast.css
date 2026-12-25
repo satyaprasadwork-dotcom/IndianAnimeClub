@@ -40,3 +40,24 @@ body.chat-page .club-info-answers dd {
 body.chat-page .club-info-answers dl > div {
   border-top-color: rgba(34, 228, 255, .2) !important;
 }
+
+/* Keep text readable on the cream directory and the dark chat tiles. */
+body.chat-page .directory-top h1,
+body.chat-page .directory-view .section-title h2 {
+  color: #07182b !important;
+}
+body.chat-page .directory-top p,
+body.chat-page .directory-view .section-caption,
+body.chat-page .directory-view .filter-tab:not(.selected) {
+  color: #31506a !important;
+}
+body.chat-page .directory-view .directory-search input::placeholder {
+  color: #c7d9e6 !important;
+  opacity: 1;
+}
+body.chat-page .suggestions-empty {
+  color: #c7d9e6 !important;
+}
+body.chat-page .message-avatar {
+  color: #07182b !important;
+}
