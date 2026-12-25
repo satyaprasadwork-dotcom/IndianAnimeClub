@@ -3,7 +3,7 @@
   const feed = document.getElementById("iac-live-preview-feed");
   const online = document.getElementById("iac-live-preview-online-count");
   const status = document.getElementById("iac-live-preview-status");
-  const base = String(window.IAC_CHAT_CONFIG?.chatApiUrl || "").replace(/\\/+$/, "");
+  const base = String(window.IAC_CHAT_CONFIG?.chatApiUrl || "").replace(/\/+$/, "");
   if (!feed || !online || !status) return;
 
   function relativeTime(value) {
