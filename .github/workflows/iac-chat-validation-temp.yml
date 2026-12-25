@@ -63,6 +63,12 @@ jobs:
             Resources.ModeratorSecret.UpdateReplacePolicy == 'Retain'
           }
           GUARD
-          chmod +x "$RUNNER_TEMP/cfn-guard/cfn-guard"
-          "$RUNNER_TEMP/cfn-guard/cfn-guard" --version
-          "$RUNNER_TEMP/cfn-guard/cfn-guard" validate --rules "$RUNNER_TEMP/cfn-guard-rules" --data /tmp/iac-production-template.json
+          guard_bin=$(find "$RUNNER_TEMP/cfn-guard" -type f -name 'cfn-guard*' -print -quit)
+          if [ -z "$guard_bin" ]; then
+            echo "Extracted archive contents:"
+            find "$RUNNER_TEMP/cfn-guard" -maxdepth 2 -type f -print
+            exit 1
+          fi
+          chmod +x "$guard_bin"
+          "$guard_bin" --version
+          "$guard_bin" validate --rules "$RUNNER_TEMP/cfn-guard-rules" --data /tmp/iac-production-template.json
