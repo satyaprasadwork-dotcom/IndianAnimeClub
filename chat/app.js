@@ -45,6 +45,7 @@
     loadingOlder: false,
     toastTimer: null,
     pendingFile: null,
+    pendingSpoiler: false,
     pendingObjectUrl: null,
     mediaUrls: new Map(),
     mediaRequests: new Map(),
@@ -57,7 +58,7 @@
   const els = {
     roomList: $("#roomList"), messages: $("#messages"), roomTitle: $("#roomTitle"), roomDescription: $("#roomDescription"), roomEmoji: $("#roomEmoji"),
     roomEyebrow: $("#roomEyebrow"), crumbRoom: $("#crumbRoom"), roomPrivacy: $("#roomPrivacy"), heroOnline: $("#heroOnline"), topOnline: $("#topOnline"), expireNote: $("#expireNote"),
-    suggestedRooms: $("#suggestedRooms"), roomGrid: $("#roomGrid"), chatView: $("#chatView"), directoryView: $("#directoryView"), messageInput: $("#messageInput"), charCount: $("#charCount"),
+    suggestedRooms: $("#suggestedRooms"), roomGrid: $("#roomGrid"), chatView: $("#chatView"), directoryView: $("#directoryView"), messageInput: $("#messageInput"), spoilerButton: $("#spoilerButton"), charCount: $("#charCount"),
     nameModal: $("#nameModal"), nameSuggestions: $("#nameSuggestions"), nameInput: $("#nameInput"), nameError: $("#nameError"), toast: $("#toast"),
     createModal: $("#createModal"), inviteModal: $("#inviteModal"), sidebar: $("#sidebar"), mobileScrim: $("#mobileScrim"),
     attachInput: $("#attachInput"), gifInput: $("#gifInput"), attachmentPreview: $("#attachmentPreview"), attachmentThumb: $("#attachmentThumb"), attachmentLabel: $("#attachmentLabel"),
@@ -835,7 +836,7 @@
       const { error: uploadError } = await state.chat.storage.from("chat-media").upload(mediaPath, file, { cacheControl: "0", upsert: false, contentType: mediaType });
       if (uploadError) { showToast("That image couldn’t upload. Try again."); return false; }
     }
-    const { data, error } = await state.chat.rpc("send_message", { p_room_id: state.activeRoomId, p_body: text, p_is_spoiler: false, p_media_path: mediaPath, p_media_kind: mediaKind, p_reply_to_id: state.replyTo?.id || null });
+    const { data, error } = await state.chat.rpc("send_message", { p_room_id: state.activeRoomId, p_body: text, p_is_spoiler: state.pendingSpoiler, p_media_path: mediaPath, p_media_kind: mediaKind, p_reply_to_id: state.replyTo?.id || null });
     if (error) {
       if (mediaPath) await state.chat.storage.from("chat-media").remove([mediaPath]);
       showToast(error.message?.includes("rate") ? "Slow down a sec — let the room catch up." : "That message couldn’t be sent. Try again.");
@@ -844,6 +845,9 @@
     const row = Array.isArray(data) ? data[0] : data;
     if (row) upsertLiveMessage(row);
     clearPendingAttachment();
+    state.pendingSpoiler = false;
+    els.spoilerButton.setAttribute("aria-pressed", "false");
+    els.spoilerButton.setAttribute("aria-label", "Mark message as a spoiler");
     state.replyTo = null;
     renderReplyPreview();
     return true;
@@ -1264,6 +1268,12 @@
     });
     $("#attachButton").addEventListener("click", () => els.attachInput.click());
     $("#gifButton").addEventListener("click", () => els.gifInput.click());
+    els.spoilerButton.addEventListener("click", () => {
+      state.pendingSpoiler = !state.pendingSpoiler;
+      els.spoilerButton.setAttribute("aria-pressed", String(state.pendingSpoiler));
+      els.spoilerButton.setAttribute("aria-label", state.pendingSpoiler ? "Remove spoiler mark" : "Mark message as a spoiler");
+      els.messageInput.focus();
+    });
     els.attachInput.addEventListener("change", () => selectAttachment(els.attachInput.files?.[0], "image"));
     els.gifInput.addEventListener("change", () => selectAttachment(els.gifInput.files?.[0], "gif"));
     $("#clearAttachment").addEventListener("click", clearPendingAttachment);
