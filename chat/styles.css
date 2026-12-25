@@ -1425,3 +1425,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .top-actions .top-presence { gap: 8px; min-height: 36px; padding: 0 10px; font-size: 13px; }
   .top-actions .top-presence #topOnline { font-size: 14px; }
 }
+/* Show the site favicon inside the chat sidebar brand mark. */
+.sidebar .brand-mark { padding: 0; }
+.sidebar .brand-mark::before { content: none; }
+.sidebar .brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
