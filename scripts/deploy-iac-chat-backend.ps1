@@ -2,7 +2,8 @@ param(
   [ValidateSet("preview", "production")]
   [string]$Environment = "preview",
   [string]$Profile = "default",
-  [string]$Region = "ap-south-1"
+  [string]$Region = "ap-south-1",
+  [string]$CloudFormationRoleArn = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,6 +69,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Could not require TLS on the staging bucket." }
 
   $deployArgs = @("cloudformation", "deploy", "--stack-name", $stackName, "--template-file", $generatedPath, "--s3-bucket", $stagingBucket, "--region", $Region, "--capabilities", "CAPABILITY_IAM", "--no-fail-on-empty-changeset", "--tags", "Product=indiananimeclub", "Environment=$Environment")
+  if ($CloudFormationRoleArn) { $deployArgs += @("--role-arn", $CloudFormationRoleArn) }
   if ($Profile) { $deployArgs += @("--profile", $Profile) }
   & aws @deployArgs
   if ($LASTEXITCODE -ne 0) { throw "IAC chat CloudFormation deployment failed." }
@@ -89,6 +91,7 @@ try {
   if (-not $dns.HTTP -or -not $dns.REALTIME) { throw "AppSync Events did not return HTTP and realtime hosts." }
 
   $opsArgs = @("cloudformation", "deploy", "--stack-name", $operationsStackName, "--template-file", $operationsTemplatePath, "--parameter-overrides", "Environment=$Environment", "ChatHandlerName=$chatHandlerName", "RestApiName=$restApiName", "--region", $Region, "--no-fail-on-empty-changeset", "--tags", "Product=indiananimeclub", "Environment=$Environment")
+  if ($CloudFormationRoleArn) { $opsArgs += @("--role-arn", $CloudFormationRoleArn) }
   if ($Profile) { $opsArgs += @("--profile", $Profile) }
   & aws @opsArgs
   if ($LASTEXITCODE -ne 0) { throw "IAC chat monitoring stack deployment failed." }
