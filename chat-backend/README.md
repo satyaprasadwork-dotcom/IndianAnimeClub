@@ -19,6 +19,8 @@ From the repository root, deploy a preview stack first:
 
     powershell -ExecutionPolicy Bypass -File .\scripts\deploy-iac-chat-backend.ps1 -Environment preview -Profile YOUR_AWS_PROFILE -Region ap-south-1
 
+The script creates a temporary private S3 staging bucket for the generated template (the inline Lambda source exceeds CloudFormation's direct template-size limit). It enables encryption, blocks public access, requires TLS, and removes the bucket after deployment.
+
 The script creates the indiananimeclub-chat-preview stack and its separate operations stack, then writes public API endpoint values to chat/config.js. Review that file and commit it to the same branch before publishing the static frontend. It contains endpoint identifiers only; do not put moderator or session secrets in it.
 
 For a production deployment, run the script with -Environment production after reviewing the preview deployment. The production stack uses distinct resource names and secrets. The script does not deploy the website or modify Hostinger/GitHub Pages settings.
@@ -35,6 +37,14 @@ The deployment script writes window.IAC_CHAT_CONFIG in chat/config.js with the A
 
 The stack has an independent data table and media bucket and the handler allows the canonical https://indiananimeclub.com origin. Separate deployments prevent accidental room and attachment sharing with USA Anime Club.
 
+## Template validation
+
+The CloudFormation Guard rules in `guard-rules/` check S3 public access, encryption, TLS-only requests, and retention of chat data and signing secrets. Validate the source template with cfn-lint and cfn-guard before deployment:
+
+    cfn-lint chat-backend/template.json
+    cfn-guard validate --rules chat-backend/guard-rules --data chat-backend/template.json
+
 ## Storage lifecycle and protection
 
 The production chat table, attachment bucket, and both signing secrets use CloudFormation Retain policies so a stack deletion or replacement cannot silently remove chat data or invalidate guest sessions. S3 public access is blocked and a bucket policy denies requests over HTTP. S3 versioning intentionally remains disabled because the chat expiry and privacy deletion workflows remove attachment objects; versioning without a noncurrent-version lifecycle would preserve deleted media.
+
