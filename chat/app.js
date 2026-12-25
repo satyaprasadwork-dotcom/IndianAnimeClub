@@ -15,6 +15,7 @@
   const state = {
     rooms: [],
     messages: {},
+    welcomeNote: null,
     user: null,
     chat: null,
     activeRoomId: null,
@@ -306,6 +307,31 @@
     return `<div class="room-info-panel"><span class="room-info-emoji">${escapeHtml(room.emoji || "#")}</span><h2>${escapeHtml(room.name)}</h2><p>${escapeHtml(room.description || "A welcoming space for fans.")}</p><div class="room-info-tags"><span>${escapeHtml(room.topic || "Anime")}</span><span>${room.visibility === "private" ? "Invite only" : "Open to everyone"}</span></div>${groupId}<div class="room-info-retention"><strong>Messages and attachments disappear after ${messageRetentionHours(room)} hours.</strong></div></div>`;
   }
 
+  function welcomeStorageKey(userId) { return `iac.chat-welcome.v1:${userId}`; }
+
+  function markReturningUserWelcomeSeen(userId) {
+    if (!userId) return;
+    try { localStorage.setItem(welcomeStorageKey(userId), "1"); } catch { /* Guest sessions normally have local storage available. */ }
+  }
+
+  function renderWelcomeNote() {
+    const note = state.welcomeNote;
+    if (!note || String(note.userId) !== String(state.user?.id) || String(note.roomId) !== String(state.activeRoomId)) return "";
+    return `<div class="service-state welcome-note" role="status"><span class="service-state-mark" aria-hidden="true">✦</span><div><strong>Welcome to Indian Anime Club chat, ${escapeHtml(note.name)}!</strong><p>We’re glad you’re here. Have fun chatting with the community.</p></div></div>`;
+  }
+
+  function showFirstVisitWelcome() {
+    const user = state.user;
+    if (!user?.id || !user.display_name || !state.activeRoomId) return;
+    const key = welcomeStorageKey(user.id);
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch { /* Still show the welcome in this visit when storage is unavailable. */ }
+    state.welcomeNote = { userId: user.id, roomId: state.activeRoomId, name: user.display_name };
+    renderMessages();
+  }
+
   function renderMessages(scrollToBottom = true) {
     if (!state.chat) {
       els.messages.innerHTML = `<div class="service-state" role="status"><span class="service-state-mark">•</span><div><strong>Connecting to Global Chat</strong><p>Live messages will appear here when the chat service is available.</p></div></div>`;
@@ -316,10 +342,11 @@
       return;
     }
     const rows = activeMessages().slice(-100);
+    const welcome = renderWelcomeNote();
     if (!rows.length) {
-      els.messages.innerHTML = `<div class="empty-chat"><div>✧</div><h3>It’s a little quiet in here.</h3><p>Be the first to say hi and make the room feel like home.</p></div>`;
+      els.messages.innerHTML = `${welcome}<div class="empty-chat"><div>✧</div><h3>It’s a little quiet in here.</h3><p>Be the first to say hi and make the room feel like home.</p></div>`;
     } else {
-      els.messages.innerHTML = `<div class="day-divider"><span>${messageHistoryHeading()}</span></div>${rows.map(renderMessage).join("")}`;
+      els.messages.innerHTML = `<div class="day-divider"><span>${messageHistoryHeading()}</span></div>${rows.map(renderMessage).join("")}${welcome}`;
       hydrateMediaImages();
     }
     if (scrollToBottom) requestAnimationFrame(() => { els.messages.scrollTop = els.messages.scrollHeight; });
@@ -452,6 +479,7 @@
     renderRoomHeader();
     if (state.chat) await loadLiveMessages(room.id);
     else renderMessages();
+    showFirstVisitWelcome();
     closeSidebar();
   }
 
@@ -479,6 +507,7 @@
       const profileResult = await state.chat.from("profiles").select("id,display_name").eq("id", session.user.id).maybeSingle();
       if (profileResult.error) throw profileResult.error;
       let displayName = profileResult.data?.display_name || "";
+      if (displayName) markReturningUserWelcomeSeen(session.user.id);
       state.nameConflictMessage = "";
       if (displayName) {
         const { error: claimError } = await state.chat.rpc("claim_display_name", { p_display_name: displayName });
