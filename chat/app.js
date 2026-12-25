@@ -36,6 +36,7 @@
     groupFilter: "All",
     nameChoices: [],
     nameConflictMessage: "",
+    namePromptDismissed: false,
     nameSuggestionRequest: 0,
     roomInvites: {},
     directoryInvitePreview: null,
@@ -101,12 +102,22 @@
     if (next !== current) window.history.replaceState(window.history.state, "", next);
   }
   function activeMessages() { return (state.messages[state.activeRoomId] || []).filter(message => Date.now() - new Date(message.created_at).getTime() < messageRetentionMs(message.room_id || state.activeRoomId)); }
-  function openModal(modal, focusSelector) {
+  function openModal(modal, focusSelector, returnTarget = document.activeElement) {
     if (!modal) return;
-    if (modal.classList.contains("hidden")) modalReturnFocus.set(modal, document.activeElement);
+    if (modal.classList.contains("hidden") || !modalReturnFocus.has(modal)) modalReturnFocus.set(modal, returnTarget);
     modal.classList.remove("hidden");
     const first = focusSelector ? modal.querySelector(focusSelector) : getModalFocusables(modal)[0];
     first?.focus();
+  }
+  function requestChatName(returnTarget = els.messageInput) {
+    if (state.user?.display_name) return false;
+    state.namePromptDismissed = false;
+    if (els.nameModal.classList.contains("hidden")) {
+      openModal(els.nameModal, "#nameInput", returnTarget);
+    } else {
+      els.nameInput.focus();
+    }
+    return true;
   }
   function closeModal(modal) {
     if (!modal) return;
@@ -122,8 +133,9 @@
   function trapModalFocus(event) {
     const modal = document.querySelector(".modal-backdrop:not(.hidden)");
     if (!modal) return;
-    if (event.key === "Escape" && modal.id !== "nameModal") {
+    if (event.key === "Escape") {
       event.preventDefault();
+      if (modal.id === "nameModal") state.namePromptDismissed = true;
       closeModal(modal);
       return;
     }
@@ -841,8 +853,8 @@
     if (sharedReference?.kind === "invite" || sharedReference?.kind === "room") {
       await openSharedGroupLink();
     } else {
-      const globalRoom = state.rooms.find(room => room.isMain || room.slug === "global");
-      if (globalRoom) await setActiveRoom(globalRoom.id);
+      const room = currentRoom() || state.rooms.find(item => item.isMain || item.slug === "global");
+      if (room) await setActiveRoom(room.id);
     }
     return true;
   }
@@ -850,6 +862,10 @@
   async function sendMessage(body) {
     const text = body.trim();
     const file = state.pendingFile;
+    if (!state.user?.display_name) {
+      requestChatName(els.messageInput);
+      return false;
+    }
     if ((!text && !file) || !state.user) return false;
     if (!state.chat) { showToast("Chat is temporarily offline. Try again shortly."); return false; }
     const mediaType = file ? attachmentMimeType(file) : "";
@@ -1191,6 +1207,19 @@
 
   function bindEvents() {
     document.addEventListener("keydown", trapModalFocus);
+    $("#closeName").addEventListener("click", () => {
+      state.namePromptDismissed = true;
+      closeModal(els.nameModal);
+    });
+    const messageForm = $("#messageForm");
+    messageForm.addEventListener("pointerdown", event => {
+      if (state.user?.display_name) return;
+      const control = event.target.closest("button, textarea, input, select");
+      if (!control || control.disabled) return;
+      event.preventDefault();
+      event.stopPropagation();
+      requestChatName(control);
+    }, true);
     document.body.addEventListener("click", event => {
       if (!event.target.closest("#emojiPicker") && !event.target.closest("#emojiButton") && !event.target.closest("[data-open-reactions]")) {
         els.emojiPicker.classList.add("hidden");
@@ -1235,6 +1264,7 @@
     $("#nameInput").addEventListener("input", () => { els.nameError.textContent = ""; document.querySelectorAll(".name-pick").forEach(button => button.classList.remove("selected")); });
     $("#messageForm").addEventListener("submit", async event => {
       event.preventDefault();
+      if (requestChatName(els.messageInput)) return;
       const sent = await sendMessage(els.messageInput.value);
       if (!sent) return;
       els.messageInput.value = "";
@@ -1330,7 +1360,11 @@
       window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
       await copyText(url.toString(), room.visibility === "private" ? "Private group link copied ✦" : "Group link copied ✦");
     });
-    $("#profileButton").addEventListener("click", () => { renderNameSuggestions(); openModal(els.nameModal, "#nameInput"); });
+    $("#profileButton").addEventListener("click", () => {
+      state.namePromptDismissed = false;
+      void renderNameSuggestions();
+      openModal(els.nameModal, "#nameInput", $("#profileButton"));
+    });
     $("#inviteForm").addEventListener("submit", event => { event.preventDefault(); joinByInvite($("#inviteInput").value); });
     $("#mobileMenu").addEventListener("click", () => { els.sidebar.classList.add("is-open"); els.mobileScrim.classList.add("is-open"); });
     els.mobileScrim.addEventListener("click", closeSidebar);
@@ -1361,7 +1395,8 @@
         els.nameError.textContent = state.nameConflictMessage;
         state.nameConflictMessage = "";
       }
-      openModal(els.nameModal, "#nameInput");
+      await setActiveRoom(state.rooms.find(room => room.slug === "global")?.id || state.activeRoomId);
+      if (!state.namePromptDismissed) openModal(els.nameModal, "#nameInput");
     }
     setInterval(() => {
       for (const [roomId, rows] of Object.entries(state.messages)) state.messages[roomId] = rows.filter(row => Date.now() - new Date(row.created_at).getTime() < messageRetentionMs(roomId));
