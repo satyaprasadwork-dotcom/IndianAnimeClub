@@ -269,6 +269,7 @@ section.oracle{padding-top:56px;padding-bottom:56px}
 
 <link rel="stylesheet" href="/css/home-editorial.css?v=20261103">
 <link rel="stylesheet" href="/css/home-fan-tools.css?v=20261104">
+<link rel="stylesheet" href="/css/home-chat-preview.css?v=20261225">
 <!-- IAC_TRACKING_START: Google Analytics, AdSense, Microsoft Clarity -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-M4738D1ZND"></script>
 <script id="iac-ga4-init">
@@ -340,17 +341,28 @@ window.__iacClarityLoaded=true;
 </header>
 
 
-<section id="about"><div class="wrap">
-  <h2 class="rv">Your people are here</h2>
-  <p class="lead rv">Use these free fan tools to find a starting point, share a spoiler-safe question, or plan a creative project. No account needed.</p>
-  <div class="panels">
-    <div class="panel p1 rv" role="button" tabindex="0" data-iac-tool="starter" aria-label="Open beginner anime finder"><div class="big">FAN</div><h3>Find your first anime</h3><p>Choose a mood and get three specific titles to explore. Tap to start.</p></div>
-    <div class="panel p2 rv" role="button" tabindex="0" data-iac-tool="genre" aria-label="Open genre discovery picks"><div class="big">FIND</div><h3>Explore a genre</h3><p>Discover titles that fit the stories you enjoy. Tap for ideas.</p></div>
-    <div class="panel p3 rv" role="button" tabindex="0" data-iac-tool="prompt" aria-label="Open spoiler-safe conversation prompt generator"><div class="big">CHAT</div><h3>Start a discussion</h3><p>Make a spoiler-safe question for your next anime chat.</p></div>
-    <div class="panel p4 rv" role="button" tabindex="0" data-iac-tool="cosplay" aria-label="Open cosplay budget calculator"><div class="big">ART</div><h3>Plan your first cosplay</h3><p>Check costume, prop and travel costs against your budget.</p></div>
-    <a class="panel p5 rv iac-panel-link" href="/watchlist-planner/" aria-label="Open anime watchlist time and budget planner"><div class="big">IN</div><h3>Plan your watch time</h3><p>Build a realistic weekly watchlist with an India-ready rupee budget.</p></a>
+<section id="about" class="iac-live-preview-section" aria-labelledby="iac-live-preview-title">
+  <div class="wrap">
+    <article class="iac-live-preview-card">
+      <div class="iac-live-preview-intro">
+        <p class="iac-live-preview-kicker"><span class="iac-live-preview-dot" aria-hidden="true"></span> Live Chat Preview</p>
+        <h2 id="iac-live-preview-title">Global Chat, right now</h2>
+        <p class="iac-live-preview-copy">A quick glimpse of the IAC conversation. This preview leaves out display names and attachments, and skips messages marked as spoilers.</p>
+        <div class="iac-live-preview-actions">
+          <span class="iac-live-preview-online"><span class="iac-live-preview-dot" aria-hidden="true"></span><strong id="iac-live-preview-online-count">—</strong> online</span>
+          <a class="iac-live-preview-join" href="/chat/">Join the conversation <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="iac-live-preview-feed-wrap">
+        <div class="iac-live-preview-feed-head"><span>Recent messages</span><span class="iac-live-preview-status" id="iac-live-preview-status">Connecting…</span></div>
+        <div class="iac-live-preview-feed" id="iac-live-preview-feed" aria-live="polite" aria-relevant="additions text" aria-busy="true">
+          <p class="iac-live-preview-empty">Loading recent messages…</p>
+        </div>
+        <a class="iac-live-preview-all" href="/chat/">Open Global Chat →</a>
+      </div>
+    </article>
   </div>
-</div></section>
+</section>
 
 
 <section class="iac-editorial-feature" id="featured-reading" aria-labelledby="featured-reading-title"><div class="wrap">
@@ -455,6 +467,8 @@ if($('#spin')&&sl)$('#spin').onclick=()=>{let n=0;sl.classList.add('spin');
 <script src="/js/genre-mood.js" defer></script>
 <script src="/js/home-fan-tools.js?v=20261104" defer></script>
 <script src="/site-shell.js?v=6f090d139de1" defer></script>
+<script src="/chat/config.js?v=iac-chat-v1" defer></script>
+<script src="/js/home-chat-preview.js?v=20261225" defer></script>
 
 </body>
 </html>
