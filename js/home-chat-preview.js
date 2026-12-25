@@ -17,6 +17,7 @@
   }
 
   function emptyState(message) {
+    feed.setAttribute("aria-busy", "false");
     feed.replaceChildren();
     const item = document.createElement("p");
     item.className = "iac-live-preview-empty";
@@ -25,6 +26,7 @@
   }
 
   function render(payload) {
+    feed.setAttribute("aria-busy", "false");
     const rows = Array.isArray(payload?.messages) ? payload.messages.slice(0, 3) : [];
     const count = Number.isFinite(Number(payload?.online)) ? Math.max(0, Number(payload.online)) : 0;
     online.textContent = String(count);
