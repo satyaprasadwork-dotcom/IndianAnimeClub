@@ -9,7 +9,7 @@ This is a separately deployed IAC chat service adapted from the USA Anime Club i
 - DynamoDB for chat state and a private S3 bucket for attachments.
 - EventBridge expiry sweep, WAF rate limit, API throttling, and CloudWatch dashboard/alarms.
 
-Global messages and attachments last 12 hours. Group messages and attachments last 24 hours. Reports last up to 30 days, private invites 7 days, and presence expires after 90 seconds without a heartbeat. Guest session tokens may remain valid for up to 12 months. Profile, membership, and room lifetime is not time limited; guests can use the chat privacy page to export or delete their data.
+All chat messages and attachments are removed 12 hours after they are sent. Reports last up to 30 days, private invites 7 days, and presence expires after 90 seconds without a heartbeat. Guest session tokens may remain valid for up to 12 months. Profile, membership, and room lifetime is not time limited; guests can use the chat privacy page to export or delete their data.
 
 ## Deploying a separate stack
 

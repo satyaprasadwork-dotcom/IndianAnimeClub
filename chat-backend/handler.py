@@ -25,14 +25,13 @@ table = ddb.Table(os.environ["CHAT_TABLE"])
 s3 = boto3.client("s3")
 session_secret = None
 moderator_secret = None
-GLOBAL_MESSAGE_TTL = 12 * 60 * 60
-GROUP_MESSAGE_TTL = 24 * 60 * 60
+CHAT_MESSAGE_TTL = 12 * 60 * 60
 REPORT_TTL = 30 * 24 * 60 * 60
 PRESENCE_TTL = 90
 
 
 def message_ttl_for_room(room_id):
-    return GLOBAL_MESSAGE_TTL if str(room_id) == "global" else GROUP_MESSAGE_TTL
+    return CHAT_MESSAGE_TTL
 ALLOWED_MEDIA = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 NAME_PARTS = [
     "Aki", "Akira", "Anzu", "Chibi", "Hana", "Hikari", "Hoshi", "Kaiju",

@@ -1,8 +1,7 @@
 (() => {
   "use strict";
 
-  const GLOBAL_HISTORY_MS = 12 * 60 * 60 * 1000;
-  const GROUP_HISTORY_MS = 24 * 60 * 60 * 1000;
+  const CHAT_HISTORY_MS = 12 * 60 * 60 * 1000;
   let connectionStep = "idle";
   const palettes = ["#ffd6da", "#d6ebff", "#d9f5ea", "#ffe9c9", "#eadbff", "#d4f3f4"];
   // New Unicode emoji take time to reach system fonts; omit these recent additions from the picker until devices render them reliably.
@@ -70,11 +69,8 @@
   function formatTime(value) { return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(value)); }
   function currentRoom() { return state.rooms.find(room => String(room.id) === String(state.activeRoomId)) || null; }
   function isGlobalRoom(room) { return !room || room.isMain || room.slug === "global" || String(room.id) === "global"; }
-  function messageRetentionHours(room = currentRoom()) { return isGlobalRoom(room) ? 12 : 24; }
-  function messageRetentionMs(roomId = state.activeRoomId) {
-    const room = state.rooms.find(item => String(item.id) === String(roomId)) || null;
-    return isGlobalRoom(room) ? GLOBAL_HISTORY_MS : GROUP_HISTORY_MS;
-  }
+  function messageRetentionHours() { return 12; }
+  function messageRetentionMs() { return CHAT_HISTORY_MS; }
   function messageHistoryHeading(room = currentRoom()) { return `THE LAST ${messageRetentionHours(room)} HOURS`; }
 
   document.body.appendChild(els.emojiPicker);
