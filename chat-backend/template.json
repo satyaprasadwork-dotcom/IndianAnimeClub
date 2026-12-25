@@ -339,7 +339,7 @@
         "FunctionName": "indiananimeclub-preview-event-auth",
         "Description": "Validates guest sessions and private room membership for AppSync Events",
         "Runtime": "python3.12",
-        "Handler": "authorizer.lambda_handler",
+        "Handler": "index.lambda_handler",
         "Role": {
           "Fn::GetAtt": [
             "ChatRole",
@@ -369,7 +369,7 @@
         "FunctionName": "indiananimeclub-preview-chat",
         "Description": "Guest sessions, rooms, messages, media, moderation, and AppSync event authorization",
         "Runtime": "python3.12",
-        "Handler": "handler.lambda_handler",
+        "Handler": "index.lambda_handler",
         "Role": {
           "Fn::GetAtt": [
             "ChatRole",
