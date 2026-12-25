@@ -1,0 +1,161 @@
+/* One IAC-branded rectangle with a compact, text-only Global Chat preview. */
+#about.iac-live-preview-section {
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+#about .iac-live-preview-card {
+  display: grid;
+  grid-template-columns: minmax(250px, .78fr) minmax(0, 1.22fr);
+  gap: clamp(24px, 4vw, 54px);
+  align-items: center;
+  padding: clamp(24px, 4vw, 44px);
+  border: 3px solid #07182b;
+  background: #fff3e0;
+  box-shadow: 8px 8px 0 #ff5a1f;
+}
+#about .iac-live-preview-intro { min-width: 0; }
+#about .iac-live-preview-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: #006f94;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+#about .iac-live-preview-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: #b6ff3b;
+  border: 2px solid #07182b;
+  box-shadow: 0 0 0 3px rgba(182,255,59,.25);
+}
+#about .iac-live-preview-card h2 {
+  max-width: 12ch;
+  margin: 0 0 12px;
+  color: #07182b;
+  font-family: var(--display, "Dela Gothic One", Impact, sans-serif);
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.04;
+  letter-spacing: -.035em;
+  text-transform: uppercase;
+}
+#about .iac-live-preview-copy {
+  max-width: 39ch;
+  margin: 0;
+  color: #3d5f85;
+  font-size: 15px;
+  line-height: 1.65;
+}
+#about .iac-live-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 22px;
+}
+#about .iac-live-preview-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #07182b;
+  font-size: 13px;
+  font-weight: 700;
+}
+#about .iac-live-preview-online strong { font-weight: 900; }
+#about .iac-live-preview-join {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 3px solid #07182b;
+  background: #ffd23f;
+  color: #07182b;
+  box-shadow: 4px 4px 0 #ff5a1f;
+  font-family: var(--display, "Dela Gothic One", Impact, sans-serif);
+  font-size: 13px;
+  text-decoration: none;
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+#about .iac-live-preview-join:hover {
+  transform: translate(-2px,-2px);
+  box-shadow: 6px 6px 0 #ff5a1f;
+}
+#about .iac-live-preview-feed-wrap {
+  min-width: 0;
+  padding: 17px;
+  border: 2px solid #07182b;
+  background: #06182c;
+  box-shadow: 4px 4px 0 #22e4ff;
+}
+#about .iac-live-preview-feed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 11px;
+  color: #fff7ec;
+  font-size: 12px;
+  font-weight: 800;
+}
+#about .iac-live-preview-status {
+  color: #9db7ca;
+  font-size: 10px;
+  font-weight: 600;
+}
+#about .iac-live-preview-feed {
+  display: grid;
+  gap: 8px;
+}
+#about .iac-live-preview-message {
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid #42617d;
+  border-left: 5px solid #22e4ff;
+  background: #0c2540;
+}
+#about .iac-live-preview-message-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+  color: #9db7ca;
+  font-size: 10px;
+  font-weight: 700;
+}
+#about .iac-live-preview-message time { white-space: nowrap; }
+#about .iac-live-preview-message p,
+#about .iac-live-preview-empty {
+  margin: 0;
+  color: #fff7ec;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#about .iac-live-preview-empty { padding: 13px; color: #c5d7e5; }
+#about .iac-live-preview-all {
+  display: inline-flex;
+  margin-top: 12px;
+  color: #22e4ff;
+  font-size: 12px;
+  font-weight: 800;
+  text-underline-offset: 3px;
+}
+#about .iac-live-preview-all:hover { color: #ffd23f; }
+@media (max-width: 820px) {
+  #about.iac-live-preview-section { padding-top: 48px; padding-bottom: 48px; }
+  #about .iac-live-preview-card { grid-template-columns: minmax(0,1fr); gap: 23px; }
+  #about .iac-live-preview-card h2 { max-width: 16ch; }
+}
+@media (max-width: 480px) {
+  #about .iac-live-preview-card { padding: 20px 17px; }
+  #about .iac-live-preview-feed-wrap { padding: 12px; }
+  #about .iac-live-preview-actions { gap: 14px; }
+}

@@ -50,3 +50,8 @@ The CloudFormation Guard rules in `guard-rules/` check S3 public access, encrypt
 
 The production chat table, attachment bucket, and both signing secrets use CloudFormation Retain policies so a stack deletion or replacement cannot silently remove chat data or invalidate guest sessions. S3 public access is blocked and a bucket policy denies requests over HTTP. S3 versioning intentionally remains disabled because the chat expiry and privacy deletion workflows remove attachment objects; versioning without a noncurrent-version lifecycle would preserve deleted media.
 
+
+
+## Public homepage chat preview
+
+The unauthenticated `GET /api/public-preview` route returns only the current online count and up to three recent, unmarked Global Chat text messages. It omits display names, attachments, message IDs, and messages marked as spoilers. The existing WAF rate limit protects the public read route; message expiry follows the Global Chat 12-hour retention period.
