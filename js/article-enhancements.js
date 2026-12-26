@@ -68,7 +68,7 @@ if(article){
     (document.head||document.documentElement).appendChild(preferredScript);
   }
 }
-const body=document.querySelector('article.article > .article-prose')||document.querySelector('article.article > .body');if(!body)return;
+const body=document.querySelector('article.article > .article-prose')||document.querySelector('article.article > .article-reading-layout > .article-prose')||document.querySelector('article.article > .body');if(!body)return;
 const slug=(location.pathname.replace(/\/+$/,'').split('/').pop()||'').replace(/\.html$/i,'').toLowerCase();
 const animeLayout=ANIME_ARTICLE_LAYOUTS[slug];
 let visual=body.querySelector('.visual-explainer');
