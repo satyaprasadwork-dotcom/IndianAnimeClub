@@ -1,6 +1,13 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Description": "Indian Anime Club real-time chat backend for the Amplify preview environment",
+  "Parameters": {
+    "ChatReleaseId": {
+      "Type": "String",
+      "Description": "Unique release identifier used to publish immutable chat Lambda versions.",
+      "Default": "initial"
+    }
+  },
   "Resources": {
     "SessionSecret": {
       "Type": "AWS::SecretsManager::Secret",
@@ -295,7 +302,7 @@
               "LambdaAuthorizerConfig": {
                 "AuthorizerUri": {
                   "Fn::GetAtt": [
-                    "EventAuthorizer",
+                    "EventAuthorizerLiveAlias",
                     "Arn"
                   ]
                 },
@@ -411,7 +418,7 @@
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
-          "Ref": "EventAuthorizer"
+          "Ref": "EventAuthorizerLiveAlias"
         },
         "Principal": "appsync.amazonaws.com",
         "SourceArn": {
@@ -489,7 +496,7 @@
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
           "Uri": {
-            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ChatHandler.Arn}/invocations"
+            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ChatHandlerLiveAlias.Arn}/invocations"
           }
         }
       }
@@ -520,7 +527,7 @@
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
-          "Ref": "ChatHandler"
+          "Ref": "ChatHandlerLiveAlias"
         },
         "Principal": "apigateway.amazonaws.com",
         "SourceArn": {
@@ -603,7 +610,7 @@
           {
             "Arn": {
               "Fn::GetAtt": [
-                "ChatHandler",
+                "ChatHandlerLiveAlias",
                 "Arn"
               ]
             },
@@ -617,7 +624,7 @@
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
-          "Ref": "ChatHandler"
+          "Ref": "ChatHandlerLiveAlias"
         },
         "Principal": "events.amazonaws.com",
         "SourceArn": {
@@ -718,7 +725,9 @@
         "RestApiId": {
           "Ref": "RestApi"
         },
-        "Description": "Indian Anime Club REST deployment with explicit site CORS"
+        "Description": {
+          "Fn::Sub": "Indian Anime Club REST deployment ${ChatReleaseId}"
+        }
       }
     },
     "MediaBucketPolicy": {
@@ -755,6 +764,60 @@
         }
       },
       "Type": "AWS::S3::BucketPolicy"
+    },
+    "ChatHandlerVersion": {
+      "Type": "AWS::Lambda::Version",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "ChatHandler"
+        },
+        "Description": {
+          "Fn::Sub": "IAC chat handler release ${ChatReleaseId}"
+        }
+      }
+    },
+    "ChatHandlerLiveAlias": {
+      "Type": "AWS::Lambda::Alias",
+      "Properties": {
+        "Name": "live",
+        "Description": "Stable chat handler entry point",
+        "FunctionName": {
+          "Ref": "ChatHandler"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": [
+            "ChatHandlerVersion",
+            "Version"
+          ]
+        }
+      }
+    },
+    "EventAuthorizerVersion": {
+      "Type": "AWS::Lambda::Version",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "EventAuthorizer"
+        },
+        "Description": {
+          "Fn::Sub": "IAC event authorizer release ${ChatReleaseId}"
+        }
+      }
+    },
+    "EventAuthorizerLiveAlias": {
+      "Type": "AWS::Lambda::Alias",
+      "Properties": {
+        "Name": "live",
+        "Description": "Stable AppSync event authorizer entry point",
+        "FunctionName": {
+          "Ref": "EventAuthorizer"
+        },
+        "FunctionVersion": {
+          "Fn::GetAtt": [
+            "EventAuthorizerVersion",
+            "Version"
+          ]
+        }
+      }
     }
   },
   "Outputs": {
@@ -804,12 +867,18 @@
           "has": "S3 versioning intentionally remains disabled because the chat expiry and privacy deletion workflows remove attachment objects; versioning without a noncurrent-version lifecycle would preserve deleted media.",
           "at": "chat-backend/README.md",
           "scope": "Media expiry and deletion behavior"
+        },
+        {
+          "has": "The deployment script checks configured Lambda entrypoint names and publishes a unique immutable release before production traffic moves through stable aliases.",
+          "at": "chat-backend/README.md",
+          "scope": "Chat Lambda release and alias deployment"
         }
       ],
       "must": [
         "Keep chat data and secrets on stack removal or replacement using Retain policies.",
         "Require TLS for all S3 bucket requests and block all public access.",
-        "Do not enable S3 versioning without a noncurrent-version expiry policy because chat attachment deletions are part of the privacy and expiry workflow."
+        "Do not enable S3 versioning without a noncurrent-version expiry policy because chat attachment deletions are part of the privacy and expiry workflow.",
+        "Route chat API, expiry sweep, and AppSync authorizer invocations through published Lambda aliases, never directly to mutable $LATEST."
       ]
     },
     "AWSToolsMetrics": {
@@ -817,4 +886,3 @@
     }
   }
 }
-

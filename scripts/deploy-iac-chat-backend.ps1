@@ -22,8 +22,17 @@ $stagingBucketCreated = $false
 try {
   $templateJson = (Get-Content -LiteralPath $templatePath -Raw).Replace("preview", $Environment)
   $template = $templateJson | ConvertFrom-Json
-  $template.Resources.ChatHandler.Properties.Code.ZipFile = Get-Content -LiteralPath $handlerPath -Raw
-  $template.Resources.EventAuthorizer.Properties.Code.ZipFile = Get-Content -LiteralPath $authorizerPath -Raw
+  $handlerSource = Get-Content -LiteralPath $handlerPath -Raw
+  $authorizerSource = Get-Content -LiteralPath $authorizerPath -Raw
+  if ($template.Resources.ChatHandler.Properties.Handler -ne "index.lambda_handler" -or $handlerSource -notmatch '(?m)^def lambda_handler\(') {
+    throw "ChatHandler must use index.lambda_handler and handler.py must define lambda_handler."
+  }
+  if ($template.Resources.EventAuthorizer.Properties.Handler -ne "index.lambda_handler" -or $authorizerSource -notmatch '(?m)^def lambda_handler\(') {
+    throw "EventAuthorizer must use index.lambda_handler and authorizer.py must define lambda_handler."
+  }
+  $chatReleaseId = "iac-" + [DateTime]::UtcNow.ToString("yyyyMMddHHmmssfff")
+  $template.Resources.ChatHandler.Properties.Code.ZipFile = $handlerSource
+  $template.Resources.EventAuthorizer.Properties.Code.ZipFile = $authorizerSource
   $generatedJson = $template | ConvertTo-Json -Depth 100
   [System.IO.File]::WriteAllText($generatedPath, $generatedJson, [System.Text.UTF8Encoding]::new($false))
 
@@ -68,7 +77,7 @@ try {
   & aws @policyArgs | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Could not require TLS on the staging bucket." }
 
-  $deployArgs = @("cloudformation", "deploy", "--stack-name", $stackName, "--template-file", $generatedPath, "--s3-bucket", $stagingBucket, "--region", $Region, "--capabilities", "CAPABILITY_IAM", "--no-fail-on-empty-changeset", "--tags", "Product=indiananimeclub", "Environment=$Environment")
+  $deployArgs = @("cloudformation", "deploy", "--stack-name", $stackName, "--template-file", $generatedPath, "--s3-bucket", $stagingBucket, "--parameter-overrides", "ChatReleaseId=$chatReleaseId", "--region", $Region, "--capabilities", "CAPABILITY_IAM", "--no-fail-on-empty-changeset", "--tags", "Product=indiananimeclub", "Environment=$Environment")
   if ($CloudFormationRoleArn) { $deployArgs += @("--role-arn", $CloudFormationRoleArn) }
   if ($Profile) { $deployArgs += @("--profile", $Profile) }
   & aws @deployArgs
