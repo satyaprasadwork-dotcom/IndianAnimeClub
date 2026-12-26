@@ -9,7 +9,7 @@ import secrets
 import time
 import uuid
 from datetime import datetime, timezone
-from urllib.parse import unquote, urlencode, urlparse
+from urllib.parse import parse_qs, unquote, urlencode, urlparse
 
 import boto3
 from boto3.dynamodb.conditions import Attr, Key
@@ -33,6 +33,79 @@ PRESENCE_TTL = 90
 def message_ttl_for_room(room_id):
     return CHAT_MESSAGE_TTL
 ALLOWED_MEDIA = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+
+MESSAGE_URL_PATTERN = re.compile(
+    r"""(?ix)
+    (?<![\w@])
+    (?:
+        [a-z][a-z0-9+.-]{1,20}://[^\s<>"']+
+        | www\.[a-z0-9][a-z0-9.-]*(?:[/?#][^\s<>"']*)?
+        | (?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(?::\d{1,5})?(?:[/?#][^\s<>"']*)?
+    )
+    """,
+    re.IGNORECASE | re.VERBOSE
+)
+MESSAGE_EMAIL_PATTERN = re.compile(
+    r"(?i)(?<![\w.+-])[\w.+-]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}"
+)
+PROMOTION_PATTERNS = (
+    re.compile(r"\b(?:buy|purchase|order)\s+(?:now|today)\b", re.I),
+    re.compile(r"\b(?:shop|buy|order|purchase)\s+(?:my|our)\s+(?:merch|art|prints?|commissions?|store|shop|products?)\b", re.I),
+    re.compile(r"\b(?:limited[- ]time|flash|special|exclusive)\s+(?:offer|deal|discount|sale)\b", re.I),
+    re.compile(r"\b\d{1,3}\s*%\s*off\b", re.I),
+    re.compile(r"\b(?:promo(?:tion)?\s+code|use\s+(?:my|our)\s+(?:code|coupon))\b", re.I),
+    re.compile(r"\bfor\s+sale\b(?!\s*\?)\s*(?:[.!—:-]+\s*)?(?:dm\b|message\b|contact\b|$)", re.I),
+    re.compile(r"\bselling\s+(?:anime\s+)?(?:merch|art|prints?|commissions?|figures?|products?)\b", re.I),
+    re.compile(r"\b(?:selling|sell)\b.{0,80}\b(?:dm|message|contact)\s+me\b", re.I),
+    re.compile(r"\b(?:dm|message|contact)\s+me\b.{0,80}\b(?:buy|purchase|order|sale|offer|discount|promo|commission)\b", re.I),
+    re.compile(r"\b(?:follow|subscribe)\s+(?:me|us)\s+(?:on\s+)?(?:instagram|tiktok|youtube|twitch|discord|facebook|twitter|x)\b", re.I),
+    re.compile(r"\b(?:follow|subscribe)\s+(?:my|our)\s+(?:page|channel|account|profile|newsletter|instagram|tiktok|youtube|twitch)\b", re.I),
+    re.compile(r"\bsubscribe\s+to\s+(?:my|our)\s+(?:page|channel|account|profile|newsletter)\b", re.I),
+    re.compile(r"\bjoin\s+(?:my|our)\s+(?:discord|telegram|server|channel)\b", re.I),
+    re.compile(r"\bcheck\s+out\s+(?:my|our)\s+(?:page|channel|account|profile|shop|store|website|site|commissions?)\b", re.I),
+    re.compile(r"\b(?:visit|shop|buy|order)\s+my\s+(?:site|website|shop|store|storefront)\b", re.I),
+)
+
+
+def is_allowed_group_link(value):
+    clean = value.strip().rstrip(".,;:!?)]}>")
+    if clean.lower().startswith("www."):
+        clean = "https://" + clean
+    elif "://" not in clean:
+        clean = "https://" + clean
+    try:
+        parsed = urlparse(clean)
+    except ValueError:
+        return False
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return False
+    if (parsed.hostname or "").lower().rstrip(".") not in {
+        "indiananimeclub.com", "www.indiananimeclub.com"
+    }:
+        return False
+
+    path = parsed.path.rstrip("/") or "/"
+    group_path = re.fullmatch(r"/(?:groups?|rooms?)/[^/]+", path, flags=re.I)
+    if group_path:
+        return True
+    if path not in {"/chat", "/chat/index.html"}:
+        return False
+    parameters = parse_qs(parsed.query)
+    if parsed.fragment:
+        parameters.update(parse_qs(parsed.fragment.lstrip("?#")))
+    allowed_keys = {"room", "group", "group_id", "invite", "invite_code", "code"}
+    return any(str(value).strip() for key in allowed_keys for value in parameters.get(key, []))
+
+
+def moderation_rejection_reason(body):
+    links = [(match.start(), match.group(0), False) for match in MESSAGE_URL_PATTERN.finditer(body)]
+    links.extend((match.start(), match.group(0), True) for match in MESSAGE_EMAIL_PATTERN.finditer(body))
+    for _, link, is_email in sorted(links):
+        if is_email or not is_allowed_group_link(link):
+            return "External links aren’t allowed. You can share Indian Anime Club group and invite links."
+    if any(pattern.search(body) for pattern in PROMOTION_PATTERNS):
+        return "Promotional messages aren’t allowed in chat."
+    return None
 NAME_PARTS = [
     "Aki", "Akira", "Anzu", "Chibi", "Hana", "Hikari", "Hoshi", "Kaiju",
     "Kitsune", "Kumo", "Mochi", "Neko", "Onigiri", "Pocky", "Ramen",
@@ -517,6 +590,9 @@ def send_message(room_id, user_id, data):
         raise ChatError("Messages must be 1–500 characters or include an attachment.")
     if media_path and not str(media_path).startswith(f"{room_id}/{user_id}/"):
         raise ChatError("That attachment does not belong to your account.", 403)
+    rejection_reason = moderation_rejection_reason(body)
+    if rejection_reason:
+        raise ChatError(rejection_reason, 400)
     now_seconds = int(time.time())
     message_expires_at = now_seconds + message_ttl_for_room(room_id)
     if media_path:

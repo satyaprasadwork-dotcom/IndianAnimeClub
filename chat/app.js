@@ -874,7 +874,9 @@
     const { data, error } = await state.chat.rpc("send_message", { p_room_id: state.activeRoomId, p_body: text, p_media_path: mediaPath, p_media_kind: mediaKind, p_reply_to_id: state.replyTo?.id || null });
     if (error) {
       if (mediaPath) await state.chat.storage.from("chat-media").remove([mediaPath]);
-      showToast(error.message?.includes("rate") ? "Slow down a sec — let the room catch up." : "That message couldn’t be sent. Try again.");
+      if (error.status === 429) showToast("Slow down a sec — let the room catch up.");
+      else if (error.status >= 400 && error.status < 500) showToast(error.message || "That message couldn’t be sent.");
+      else showToast("That message couldn’t be sent. Try again.");
       return false;
     }
     const row = Array.isArray(data) ? data[0] : data;
