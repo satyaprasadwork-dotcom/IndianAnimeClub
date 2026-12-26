@@ -301,10 +301,7 @@
               "AuthType": "AWS_LAMBDA",
               "LambdaAuthorizerConfig": {
                 "AuthorizerUri": {
-                  "Fn::GetAtt": [
-                    "EventAuthorizerLiveAlias",
-                    "Arn"
-                  ]
+                  "Ref": "EventAuthorizerLiveAlias"
                 },
                 "AuthorizerResultTtlInSeconds": 0
               }
@@ -496,7 +493,7 @@
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
           "Uri": {
-            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ChatHandlerLiveAlias.Arn}/invocations"
+            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ChatHandlerLiveAlias}/invocations"
           }
         }
       }
@@ -609,10 +606,7 @@
         "Targets": [
           {
             "Arn": {
-              "Fn::GetAtt": [
-                "ChatHandlerLiveAlias",
-                "Arn"
-              ]
+              "Ref": "ChatHandlerLiveAlias"
             },
             "Id": "ChatExpirySweep"
           }
