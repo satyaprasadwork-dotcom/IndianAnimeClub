@@ -41,14 +41,80 @@
             "inLanguage": "en"
           },
           {
+            "@type": "WebPage",
+            "@id": "https://indiananimeclub.com/chat/#webpage",
+            "url": "https://indiananimeclub.com/chat/",
+            "name": "Live Anime Chat | Indian Anime Club",
+            "description": "Join Indian Anime Club for live anime chat, colorful public and private rooms, full emoji reactions, and image or GIF sharing. Pick a display name—no account needed.",
+            "inLanguage": "en-IN",
+            "isPartOf": {
+              "@id": "https://indiananimeclub.com/#website"
+            },
+            "publisher": {
+              "@id": "https://indiananimeclub.com/#organization"
+            },
+            "breadcrumb": {
+              "@id": "https://indiananimeclub.com/chat/#breadcrumb"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://indiananimeclub.com/chat/#breadcrumb",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://indiananimeclub.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Global Chat",
+                "item": "https://indiananimeclub.com/chat/"
+              }
+            ]
+          },
+          {
             "@type": "FAQPage",
-            "@id": "https://indiananimeclub.com/#faq",
-            "url": "https://indiananimeclub.com/",
+            "@id": "https://indiananimeclub.com/chat/#faq",
+            "url": "https://indiananimeclub.com/chat/",
+            "isPartOf": {
+              "@id": "https://indiananimeclub.com/chat/#webpage"
+            },
             "mainEntity": [
-              { "@type": "Question", "name": "Do I need an account to join Indian Anime Club?", "acceptedAnswer": { "@type": "Answer", "text": "No. Choose a display name to join chat; you do not need to provide an email address." } },
-              { "@type": "Question", "name": "Can I join a private anime group?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Private groups are invite-only. Join with a valid invite link or code shared by a room member." } },
-              { "@type": "Question", "name": "What can I share in chat?", "acceptedAnswer": { "@type": "Answer", "text": "You can send text, thousands of emojis and reactions, and PNG, JPG, WebP, or GIF files up to 6 MB." } },
-              { "@type": "Question", "name": "How long are chat messages kept?", "acceptedAnswer": { "@type": "Answer", "text": "All chat messages and attached media are kept for 12 hours after they are sent, then removed." } }
+              {
+                "@type": "Question",
+                "name": "Do I need an account?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Choose a display name; an email address is not required."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do private groups work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "They are invite-only. Join with a valid invite link or code from a room member."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What can I share?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Text, thousands of emojis and reactions, and PNG, JPG, WebP, or GIF files up to 6 MB."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How long does chat history stay?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "All chat messages and media are kept for 12 hours after they are sent, then removed."
+                }
+              }
             ]
           }
         ]
