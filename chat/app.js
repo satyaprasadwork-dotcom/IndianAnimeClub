@@ -50,7 +50,8 @@
     mediaUrls: new Map(),
     mediaRequests: new Map(),
     loading: false,
-    connectionAlertShown: false
+    connectionAlertShown: false,
+    bootComplete: false
   };
   const modalReturnFocus = new WeakMap();
 
@@ -495,6 +496,7 @@
     const config = window.IAC_CHAT_CONFIG || {};
     if (!config.chatApiUrl || !config.eventsApiId) {
       showConnectionState("Live chat is not connected", "The IAC chat backend is not configured yet.");
+      closeModal(els.nameModal);
       state.connecting = false;
       return false;
     }
@@ -546,11 +548,20 @@
         closeModal(els.nameModal);
       }
       state.reconnectAttempts = 0;
+      if (!state.user.display_name && state.bootComplete && !state.namePromptDismissed && els.nameModal.classList.contains("hidden")) {
+        await renderNameSuggestions();
+        if (state.nameConflictMessage) {
+          els.nameError.textContent = state.nameConflictMessage;
+          state.nameConflictMessage = "";
+        }
+        openModal(els.nameModal, "#nameInput");
+      }
       return true;
     } catch (error) {
       console.error("AWS chat backend connection failed [" + connectionStep + "] (" + (error?.status || "no status") + "): " + (error?.message || String(error)));
       state.chat = null;
       state.user = null;
+      closeModal(els.nameModal);
       showConnectionState("Couldn’t connect to chat", "The chat service is temporarily unavailable. You can try again.", true);
       if (!state.reconnectTimer) {
         const delay = Math.min(30000, 1500 * (2 ** Math.min(state.reconnectAttempts, 5)));
@@ -1362,6 +1373,7 @@
     render();
     bindEvents();
     const connected = await initChatBackend();
+    state.bootComplete = true;
     if (!connected) {
       return;
     } else if (state.user?.display_name) {
