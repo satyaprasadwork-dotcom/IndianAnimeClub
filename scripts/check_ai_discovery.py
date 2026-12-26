@@ -145,6 +145,16 @@ for kind in ("Organization", "WebSite", "WebPage"):
     if len(matches(nodes, kind)) != 1:
         errors.append(f"Homepage missing or duplicate {kind} node")
 
+chat_path = ROOT / "chat" / "index.html"
+chat_canonical, chat_nodes = load(chat_path)
+if chat_canonical != BASE + "/chat/" or chat_canonical not in canonical_set:
+    errors.append("Chat canonical is missing or absent from the sitemap")
+for kind in ("WebPage", "FAQPage", "BreadcrumbList"):
+    if len(matches(chat_nodes, kind)) != 1:
+        errors.append(f"Chat page missing or duplicate {kind} node")
+if chat_canonical == BASE + "/chat/":
+    check_breadcrumb(chat_path, chat_nodes, chat_canonical, [BASE + "/", chat_canonical])
+
 for path in sorted(ROOT.glob("*.html")) + sorted(ROOT.glob("*/index.html")):
     if path == ROOT / "index.html":
         continue
