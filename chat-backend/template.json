@@ -508,7 +508,7 @@
           "Ref": "RestApi"
         },
         "DeploymentId": {
-          "Ref": "RestDeploymentWithExplicitSiteCors"
+          "Ref": "RestDeploymentForChatRelease"
         },
         "StageName": "prod",
         "MethodSettings": [
@@ -713,23 +713,6 @@
         }
       }
     },
-    "RestDeploymentWithExplicitSiteCors": {
-      "Type": "AWS::ApiGateway::Deployment",
-      "DependsOn": [
-        "RestProxyMethod",
-        "RestOptionsMethod",
-        "RestDefault4xxCors",
-        "RestDefault5xxCors"
-      ],
-      "Properties": {
-        "RestApiId": {
-          "Ref": "RestApi"
-        },
-        "Description": {
-          "Fn::Sub": "Indian Anime Club REST deployment ${ChatReleaseId}"
-        }
-      }
-    },
     "MediaBucketPolicy": {
       "Properties": {
         "PolicyDocument": {
@@ -816,6 +799,23 @@
             "EventAuthorizerVersion",
             "Version"
           ]
+        }
+      }
+    },
+    "RestDeploymentForChatRelease": {
+      "Type": "AWS::ApiGateway::Deployment",
+      "DependsOn": [
+        "RestProxyMethod",
+        "RestOptionsMethod",
+        "RestDefault4xxCors",
+        "RestDefault5xxCors"
+      ],
+      "Properties": {
+        "RestApiId": {
+          "Ref": "RestApi"
+        },
+        "Description": {
+          "Fn::Sub": "Indian Anime Club REST deployment ${ChatReleaseId}"
         }
       }
     }
