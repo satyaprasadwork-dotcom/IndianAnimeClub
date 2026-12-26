@@ -290,13 +290,13 @@
     const nearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 80;
     const wasEmpty = Boolean(container.querySelector(".empty-chat, .service-state"));
     if (wasEmpty) {
-      container.innerHTML = `<div class="day-divider"><span>${messageHistoryHeading()}</span></div>${renderMessage(message)}`;
-    } else {
-      if (!container.querySelector(".day-divider")) {
-        container.insertAdjacentHTML("afterbegin", '<div class="day-divider"><span>${messageHistoryHeading()}</span></div>');
-      }
-      container.insertAdjacentHTML("beforeend", renderMessage(message));
+      renderMessages();
+      return;
     }
+    if (!container.querySelector(".day-divider")) {
+      container.insertAdjacentHTML("afterbegin", `<div class="day-divider"><span>${messageHistoryHeading()}</span></div>`);
+    }
+    container.insertAdjacentHTML("beforeend", renderMessage(message));
     const rows = container.querySelectorAll("[data-message-row]");
     if (rows.length > 100) rows[0].remove();
     hydrateMediaImages();
