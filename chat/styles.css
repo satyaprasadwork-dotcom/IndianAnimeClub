@@ -1429,3 +1429,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   object-fit: cover;
   border-radius: inherit;
 }
+
+/* Reserve startup space for async name suggestions and validation feedback. */
+.name-suggestions { min-height: 34px; }
+.name-error { min-height: 48px; }
+@media (max-width: 390px) {
+  .name-suggestions { min-height: 75px; }
+}
