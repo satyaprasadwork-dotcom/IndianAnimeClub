@@ -93,6 +93,28 @@ try {
   $chatHandlerName = ($outputs | Where-Object OutputKey -eq "ChatHandlerName").OutputValue
   if (-not $apiUrl -or -not $eventsApiId -or -not $restApiName -or -not $chatHandlerName) { throw "The IAC chat stack did not return expected outputs." }
 
+  # Confirm API Gateway can invoke the deployed Lambda before reporting success.
+  # GET /api/profile without a guest token is read-only and must return 401.
+  $smokeClient = [System.Net.Http.HttpClient]::new()
+  try {
+    $smokeClient.Timeout = [TimeSpan]::FromSeconds(15)
+    $smokeResponse = $smokeClient.GetAsync(($apiUrl.TrimEnd('/') + "/api/profile")).GetAwaiter().GetResult()
+    try {
+      $smokeStatus = [int]$smokeResponse.StatusCode
+    }
+    finally {
+      $smokeResponse.Dispose()
+    }
+  }
+  catch {
+    throw "The IAC chat runtime smoke check could not reach the profile endpoint: $($_.Exception.Message)"
+  }
+  finally {
+    $smokeClient.Dispose()
+  }
+  if ($smokeStatus -ne 401) { throw "The IAC chat runtime smoke check expected HTTP 401 without a guest token but received HTTP $smokeStatus." }
+  Write-Output "IAC chat runtime smoke check passed (unauthenticated profile request returned HTTP 401)."
+
   $dnsArgs = @("appsync", "get-api", "--api-id", $eventsApiId, "--query", "api.dns", "--output", "json", "--region", $Region)
   if ($Profile) { $dnsArgs += @("--profile", $Profile) }
   $dns = (& aws @dnsArgs | ConvertFrom-Json)
