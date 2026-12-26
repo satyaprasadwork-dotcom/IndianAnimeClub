@@ -15,7 +15,11 @@ The site publishes original viewing guides, anime analysis, fan-culture resource
 - [Leadership](https://indiananimeclub.com/leadership/): Site leadership.
 - [Contact](https://indiananimeclub.com/contact/): Corrections and inquiries.
 
-## Viewing and planning anime
+## Selected editorial guides
+
+All currently published guides are grouped by topic below.
+
+### Viewing and planning anime
 
 - [Where to Watch Anime Legally in India: A Practical Availability Checklist](https://indiananimeclub.com/where-to-watch-anime-legally-in-india-a-practical-guide-to-platforms-languages-and-availability/)
 - [New to Anime in India? Choose Your First Series by Mood and Time](https://indiananimeclub.com/new-to-anime-in-india-a-beginners-roadmap-based-on-your-interests-not-just-rankings/)
@@ -25,7 +29,7 @@ The site publishes original viewing guides, anime analysis, fan-culture resource
 - [Build an Anime Watchlist on a Student Budget: A Practical Plan](https://indiananimeclub.com/building-an-anime-watchlist-on-a-student-budget-a-smarter-guide-for-indian-fans/)
 - [Manga vs Anime in India: Cost, Access and What Each Format Offers](https://indiananimeclub.com/manga-vs-anime-for-indian-readers-cost-availability-and-what-each-format-offers/)
 
-## Anime stories and analysis
+### Anime stories and analysis
 
 - [How to Analyse Anime Beyond Power Levels: Character, World and Visual Storytelling](https://indiananimeclub.com/beyond-power-levels-how-to-analyse-anime-writing-worldbuilding-and-character-growth/)
 - [Why Anime Underdogs Resonate: Effort, Expectations and the Fear of Falling Behind](https://indiananimeclub.com/why-anime-underdogs-resonate-with-indian-audiences-effort-family-expectations-and-ambition/)
@@ -34,7 +38,7 @@ The site publishes original viewing guides, anime analysis, fan-culture resource
 - [When an Anime Hero Makes the Wrong Choice: How to Analyse Moral Dilemmas](https://indiananimeclub.com/when-the-hero-makes-the-wrong-choice-understanding-moral-dilemmas-in-anime-stories/)
 - [Explaining Anime at Home: How Indian Fans Navigate Family Assumptions](https://indiananimeclub.com/when-anime-became-a-family-debate-how-indian-viewers-explain-their-favourite-shows-at-home/)
 
-## Creating and learning
+### Creating and learning
 
 - [Beyond Watching: A Beginner's Guide to Anime-Inspired Creative Projects](https://indiananimeclub.com/beyond-watching-how-indian-anime-fans-turn-their-favourite-stories-into-art-edits-and-cosplay/)
 - [Learn to Draw Anime Characters: A Four-Week Beginner Practice Plan](https://indiananimeclub.com/how-to-start-drawing-anime-characters-a-beginners-practice-plan-for-indian-students/)
@@ -44,7 +48,7 @@ The site publishes original viewing guides, anime analysis, fan-culture resource
 - [From Hand-Drawn Frames to Digital Pipelines: How Animation Workflows Fit Together](https://indiananimeclub.com/hand-drawn-frames-to-digital-pipelines-how-anime-production-techniques-have-evolved/)
 - [Anime Fan Art and Copyright in India: What Creators Should Check](https://indiananimeclub.com/fan-art-screenshots-and-copyright-what-indian-anime-creators-should-understand-before-publishing/)
 
-## Fan culture and community
+### Fan culture and community
 
 - [Anime on Campus in India: How Students Turn Shared Interests into Community](https://indiananimeclub.com/anime-between-lectures-and-chai-breaks-inside-indias-college-fan-culture/)
 - [Your First Cosplay on a Budget: A Step-by-Step Plan for Indian Fans](https://indiananimeclub.com/your-first-cosplay-on-a-budget-planning-a-costume-with-materials-available-in-india/)
