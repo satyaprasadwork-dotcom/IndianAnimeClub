@@ -166,11 +166,14 @@
     els.messages.innerHTML = `<div class="service-state" role="status"><span class="service-state-mark">!</span><div><strong>${escapeHtml(title)}</strong><p>${escapeHtml(detail)}</p>${retry ? '<button class="service-retry" type="button" data-retry-chat>Try again</button>' : ""}</div></div>`;
     disableChatControls();
   }
+  function showNameConnectionError() {
+    els.nameError.innerHTML = 'Chat is temporarily unavailable. <button class="name-pick" type="button" data-retry-chat>Try again</button>';
+  }
   function disableChatControls() {
-    document.querySelectorAll("#messageForm button, #messageInput, #addRoom, #directoryCreate, #joinGroup, #shareRoom, #profileButton").forEach(control => { control.disabled = true; });
+    document.querySelectorAll("#messageForm button, #messageInput, #nameForm button, #nameInput, #nameSuggestions button, #refreshNames, #addRoom, #directoryCreate, #joinGroup, #shareRoom, #profileButton").forEach(control => { control.disabled = true; });
   }
   function enableChatControls() {
-    document.querySelectorAll("#messageForm button, #messageInput, #addRoom, #directoryCreate, #joinGroup, #shareRoom, #profileButton").forEach(control => { control.disabled = false; });
+    document.querySelectorAll("#messageForm button, #messageInput, #nameForm button, #nameInput, #nameSuggestions button, #refreshNames, #addRoom, #directoryCreate, #joinGroup, #shareRoom, #profileButton").forEach(control => { control.disabled = false; });
   }
   function paintNameSuggestions() {
     els.nameSuggestions.innerHTML = state.nameChoices.map(name => `<button class="name-pick" type="button" data-name="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join("");
@@ -496,7 +499,8 @@
     const config = window.IAC_CHAT_CONFIG || {};
     if (!config.chatApiUrl || !config.eventsApiId) {
       showConnectionState("Live chat is not connected", "The IAC chat backend is not configured yet.");
-      closeModal(els.nameModal);
+      showNameConnectionError();
+      openModal(els.nameModal, "[data-retry-chat]");
       state.connecting = false;
       return false;
     }
@@ -548,21 +552,27 @@
         closeModal(els.nameModal);
       }
       state.reconnectAttempts = 0;
-      if (!state.user.display_name && state.bootComplete && !state.namePromptDismissed && els.nameModal.classList.contains("hidden")) {
+      if (!state.user.display_name && state.bootComplete && !state.namePromptDismissed) {
         await renderNameSuggestions();
         if (state.nameConflictMessage) {
           els.nameError.textContent = state.nameConflictMessage;
           state.nameConflictMessage = "";
         }
-        openModal(els.nameModal, "#nameInput");
+        if (els.nameModal.classList.contains("hidden")) openModal(els.nameModal, "#nameInput");
       }
       return true;
     } catch (error) {
       console.error("AWS chat backend connection failed [" + connectionStep + "] (" + (error?.status || "no status") + "): " + (error?.message || String(error)));
+      const needsNamePrompt = !state.user?.display_name;
       state.chat = null;
       state.user = null;
-      closeModal(els.nameModal);
       showConnectionState("Couldn’t connect to chat", "The chat service is temporarily unavailable. You can try again.", true);
+      if (needsNamePrompt) {
+        showNameConnectionError();
+        openModal(els.nameModal, "[data-retry-chat]");
+      } else {
+        closeModal(els.nameModal);
+      }
       if (!state.reconnectTimer) {
         const delay = Math.min(30000, 1500 * (2 ** Math.min(state.reconnectAttempts, 5)));
         state.reconnectAttempts = Math.min(state.reconnectAttempts + 1, 5);
@@ -844,7 +854,7 @@
       return false;
     }
     els.nameError.textContent = "";
-    if (!state.chat || !state.user?.id) { els.nameError.textContent = "Chat is temporarily unavailable. Please try again shortly."; return false; }
+    if (!state.chat || !state.user?.id) { showNameConnectionError(); return false; }
     const { data, error } = await state.chat.rpc("claim_display_name", { p_display_name: clean });
     if (error || !data) {
       const nameIsTaken = /taken|already in use/i.test(error?.message || "");
