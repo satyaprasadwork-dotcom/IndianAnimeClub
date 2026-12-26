@@ -27,7 +27,7 @@ Before deployment, the script verifies that both Lambda handler settings match t
 
 For a production deployment, run the script with -Environment production after reviewing the preview deployment. The production stack uses distinct resource names and secrets. The script does not deploy the website or modify Hostinger/GitHub Pages settings.
 
-For production, pass the CloudFormation execution role ARN to `-CloudFormationRoleArn`, for example `arn:aws:iam::<ACCOUNT_ID>:role/indiananimeclub-chat-production-cloudformation-execution`. That role trusts only CloudFormation requests for the IAC production chat and monitoring stacks and remains in place for future stack updates. Its policy scopes resources where AWS exposes resource-level controls.
+For production, pass the CloudFormation execution role ARN to `-CloudFormationRoleArn`, for example `arn:aws:iam::<ACCOUNT_ID>:role/indiananimeclub-chat-production-cloudformation-execution`. That role trusts only CloudFormation requests for the IAC production chat and monitoring stacks and remains in place for future stack updates. Its policy scopes resources where AWS exposes resource-level controls. The role also needs `lambda:PublishVersion`, `lambda:CreateAlias`, `lambda:UpdateAlias`, `lambda:DeleteAlias`, `lambda:GetAlias`, `lambda:ListAliases`, and `lambda:ListVersionsByFunction` scoped to `arn:aws:lambda:ap-south-1:<ACCOUNT_ID>:function:indiananimeclub-production-*`.
 
 ## Moderator access
 
