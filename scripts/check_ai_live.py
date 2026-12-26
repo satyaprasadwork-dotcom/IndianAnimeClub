@@ -121,6 +121,9 @@ for url in urls:
     elif slug == "/articles/":
         if "CollectionPage" not in types or "BreadcrumbList" not in types:
             errors.append("Archive has missing CollectionPage/BreadcrumbList schema")
+    elif slug == "/chat/":
+        if not {"WebPage", "FAQPage", "BreadcrumbList"} <= set(types):
+            errors.append("Chat page has missing WebPage/FAQPage/BreadcrumbList schema")
     elif slug not in ("/watchlist-planner/", "/about/", "/contact/", "/community-guidelines/",
                       "/editorial-policy/", "/privacy-policy/", "/terms/", "/disclaimer/",
                       "/leadership/"):
