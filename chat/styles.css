@@ -136,9 +136,6 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .reaction { display: inline-flex; align-items: center; gap: 5px; min-height: 27px; padding: 2px 9px; border: 1px solid #e6dfd3; border-radius: 999px; color: #514a5d; background: #fffdf7; font-size: 11px; }
 .reaction:hover { border-color: #c9baf2; background: var(--lilac); }
 .reaction span { color: var(--muted); font-size: 10px; }
-.spoiler-card { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 7px 11px; color: #514a5d; font-size: 12px; }
-.spoiler-card button { min-height: 29px; margin-left: auto; padding: 0 10px; border: 1px solid #d8caf8; border-radius: 9px; color: var(--violet-deep); background: #fff; font-size: 11px; font-weight: 800; }
-.spoiler-reveal { border-left: 3px solid var(--coral); }
 .empty-chat, .empty-directory { display: grid; justify-items: center; align-content: center; min-height: 240px; padding: 30px; color: var(--muted); text-align: center; }
 .empty-chat > div { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 13px; border: 1px solid #e7dfd1; border-radius: 18px 18px 18px 5px; color: var(--plum); background: var(--citrus); font-family: var(--serif); font-size: 26px; animation: bob 3.8s ease-in-out infinite; }
 .empty-chat h3 { margin: 0 0 7px; color: var(--ink); font-family: var(--serif); font-size: 19px; font-weight: 700; letter-spacing: -.04em; }
@@ -402,7 +399,6 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   .chat-header-actions .outline-button { min-height: 31px; padding: 0 7px; font-size: 9px; }
   .chat-layout { height: calc(100dvh - 73px); min-height: 430px; }
   .composer-footer > span:first-child { max-width: 57%; }
-  .spoiler-toggle { margin-left: auto; }
   .directory-top { display: grid; gap: 13px; }
   .directory-top .primary-button { justify-self: start; }
   .section-title { display: grid; gap: 4px; }
@@ -1335,7 +1331,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .from-me .message-bubble{border-color:rgba(34,228,255,.35);background:#154566}
 .message-action,.reaction{border-color:rgba(34,228,255,.2);color:#dff2fb;background:#103452}
 .message-action:hover,.reaction:hover{color:#071c33;background:#22e4ff}
-.spoiler-card{color:#e8f2f8}.spoiler-card button{border-color:#22e4ff;color:#071c33;background:#22e4ff}
 .empty-chat,.empty-directory{color:#adc1d2}.empty-chat p,.empty-directory small{color:#adc1d2}
 .new-message-pill{border-color:#22e4ff;color:#071c33;background:#22e4ff}
 .composer-row,.directory-search{border-color:rgba(34,228,255,.28);background:#071f37}
@@ -1393,7 +1388,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .moderation-actions{border-top-color:rgba(34,228,255,.18)}
 .moderation-empty,.data-tool-status{color:#b6c9d8}
 
-.spoiler-tool{flex-basis:35px;width:35px;font-size:10px;font-weight:900;letter-spacing:-.03em}.spoiler-tool[aria-pressed="true"]{color:#071c33;background:#ff5a1f}.spoiler-tool[aria-pressed="true"]:hover{color:#071c33;background:#ff7b4d}
 /* Make the live online count easy to spot in the chat toolbar. */
 .top-actions .top-presence {
   gap: 10px;

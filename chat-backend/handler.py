@@ -424,7 +424,7 @@ def clean_message(item):
     return {
         "id": item["id"], "room_id": item["room_id"], "user_id": item["user_id"],
         "display_name": item["display_name"], "body": item.get("body", ""),
-        "is_spoiler": bool(item.get("is_spoiler")), "media_path": item.get("media_path"),
+        "media_path": item.get("media_path"),
         "media_kind": item.get("media_kind"), "reactions": reactions,
         "reply_to": item.get("reply_to"), "created_at": item["created_at"]
     }
@@ -471,7 +471,7 @@ def public_chat_preview():
     )
     messages = []
     for item in page.get("Items", []):
-        if item.get("expires_at", 0) <= now or item.get("is_spoiler"):
+        if item.get("expires_at", 0) <= now:
             continue
         body = " ".join(str(item.get("body", "")).split())
         if not body:
@@ -510,9 +510,8 @@ def send_message(room_id, user_id, data):
         reply_to = {
             "id": parent["id"],
             "display_name": parent.get("display_name", "Anime fan"),
-            "body": "Spoiler message" if parent.get("is_spoiler") else str(parent.get("body", ""))[:180],
-            "media_kind": parent.get("media_kind"),
-            "is_spoiler": bool(parent.get("is_spoiler"))
+            "body": str(parent.get("body", ""))[:180],
+            "media_kind": parent.get("media_kind")
         }
     if len(body) > 500 or (not body and not media_path):
         raise ChatError("Messages must be 1–500 characters or include an attachment.")
@@ -548,7 +547,7 @@ def send_message(room_id, user_id, data):
         "gsi3pk": "EXPIRY", "gsi3sk": f"{message_expires_at:010d}#ROOM#{room_id}#MSG#{created}#{message_id}",
         "entity": "message", "id": message_id, "room_id": room_id,
         "user_id": user_id, "display_name": profile["display_name"],
-        "body": body, "is_spoiler": bool(data.get("is_spoiler")),
+        "body": body,
         "media_path": media_path, "media_kind": media_kind,
         "reactions": {}, "reply_to": reply_to,
         "created_at": created, "expires_at": message_expires_at
