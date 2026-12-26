@@ -214,3 +214,17 @@ body:has(article.article) article.article > header.article-hero > figure.article
     scrollbar-gutter:auto;
   }
 }
+
+/* Related reading sits outside the reviewed article body and reuses its reading column. */
+body:has(article.article) main>.related-reading-layout {
+  display:block;
+  width:min(1060px,calc(100% - 40px));
+  max-width:1060px;
+  margin:0 auto;
+  padding:0 0 20px;
+}
+@media (max-width:760px) {
+  body:has(article.article) main>.related-reading-layout {
+    width:calc(100% - 32px);
+  }
+}
