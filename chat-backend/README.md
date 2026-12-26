@@ -23,6 +23,8 @@ The script creates a temporary private S3 staging bucket for the generated templ
 
 The script creates the indiananimeclub-chat-preview stack and its separate operations stack, then writes public API endpoint values to chat/config.js. Review that file and commit it to the same branch before publishing the static frontend. It contains endpoint identifiers only; do not put moderator or session secrets in it.
 
+Before deployment, the script verifies that both Lambda handler settings match the source entrypoint, then supplies a unique release ID. CloudFormation publishes immutable versions for the chat handler and AppSync authorizer, and the API, expiry sweep, and AppSync Events configuration invoke stable `live` aliases. Production requests keep using the last published version while an update prepares the next release. The chat name form stays disabled until backend startup succeeds and exposes a retry button when connection fails.
+
 For a production deployment, run the script with -Environment production after reviewing the preview deployment. The production stack uses distinct resource names and secrets. The script does not deploy the website or modify Hostinger/GitHub Pages settings.
 
 For production, pass the CloudFormation execution role ARN to `-CloudFormationRoleArn`, for example `arn:aws:iam::<ACCOUNT_ID>:role/indiananimeclub-chat-production-cloudformation-execution`. That role trusts only CloudFormation requests for the IAC production chat and monitoring stacks and remains in place for future stack updates. Its policy scopes resources where AWS exposes resource-level controls.
