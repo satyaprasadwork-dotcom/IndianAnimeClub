@@ -348,7 +348,7 @@
     if (!rows.length) {
       els.messages.innerHTML = `${welcome}<div class="empty-chat"><div>✧</div><h3>It’s a little quiet in here.</h3><p>Be the first to say hi and make the room feel like home.</p></div>`;
     } else {
-      els.messages.innerHTML = `<div class="day-divider"><span>${messageHistoryHeading()}</span></div>${rows.map(renderMessage).join("")}${welcome}`;
+      els.messages.innerHTML = `<div class="day-divider"><span>${messageHistoryHeading()}</span></div>${welcome}${rows.map(renderMessage).join("")}`;
       hydrateMediaImages();
     }
     if (scrollToBottom) requestAnimationFrame(() => { els.messages.scrollTop = els.messages.scrollHeight; });
