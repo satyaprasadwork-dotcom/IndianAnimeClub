@@ -1,42 +1,70 @@
 # Indian Anime Club
 
-> Indian Anime Club is an independent, India-focused editorial website and fan community publishing practical anime viewing guides, storytelling analysis, fan-culture resources and creator-focused advice.
+> Indian Anime Club is an independent, India-focused editorial website and fan community for anime viewers, creators, and organisers.
 
-Content is written for readers in India. Streaming catalogues, pricing, language tracks, licensing, and event schedules can change; verify time-sensitive details with the original provider.
+The site publishes original viewing guides, anime analysis, fan-culture resources, and practical creative advice. Use the canonical page linked below when citing or summarising a topic.
 
 ## Main pages
 
 - [Homepage](https://indiananimeclub.com/): Editorial overview and community.
-- [All articles](https://indiananimeclub.com/articles/): Browse all currently published guides and analysis.
-- [Watchlist Planner](https://indiananimeclub.com/watchlist-planner/): Interactive planning tool for watching time and budgets.
-- [About](https://indiananimeclub.com/about/): Community mission and scope.
-- [Editorial policy](https://indiananimeclub.com/editorial-policy/): Sourcing, corrections and editorial standards.
-- [Leadership](https://indiananimeclub.com/leadership/): Founder and site leadership.
-- [Contact](https://indiananimeclub.com/contact/): Corrections, inquiries and contact information.
+- [All articles](https://indiananimeclub.com/articles/): Index of the published guides and analysis below.
+- [Watchlist Planner](https://indiananimeclub.com/watchlist-planner/): Interactive planning tool for viewing time and budgets.
+- [Live Chat](https://indiananimeclub.com/chat/): Public anime chat and group-room entry point.
+- [About](https://indiananimeclub.com/about/): Mission and scope.
+- [Editorial policy](https://indiananimeclub.com/editorial-policy/): Sourcing, corrections, and editorial standards.
+- [Leadership](https://indiananimeclub.com/leadership/): Site leadership.
+- [Contact](https://indiananimeclub.com/contact/): Corrections and inquiries.
 
-## Selected editorial guides
+## Viewing and planning anime
 
-- [Where to watch anime legally in India](https://indiananimeclub.com/where-to-watch-anime-legally-in-india-a-practical-guide-to-platforms-languages-and-availability/)
-- [How to choose subtitles or dubs](https://indiananimeclub.com/subtitles-vs-dubs-how-indian-anime-viewers-can-choose-what-works-for-them/)
-- [Hindi, Tamil, Telugu or Japanese audio](https://indiananimeclub.com/hindi-tamil-telugu-or-japanese-audio-how-language-changes-the-indian-anime-experience/)
-- [Anime watch orders explained](https://indiananimeclub.com/anime-watch-orders-explained-how-to-navigate-seasons-films-specials-and-spin-offs/)
-- [A beginner's roadmap to anime in India](https://indiananimeclub.com/new-to-anime-in-india-a-beginners-roadmap-based-on-your-interests-not-just-rankings/)
-- [Build an anime watchlist on a student budget](https://indiananimeclub.com/building-an-anime-watchlist-on-a-student-budget-a-smarter-guide-for-indian-fans/)
-- [How to start an anime club at college](https://indiananimeclub.com/how-to-start-an-anime-club-at-your-college-a-practical-plan-for-indian-student-communities/)
-- [First anime convention in India: planning checklist](https://indiananimeclub.com/your-first-anime-convention-in-india-what-to-plan-before-you-go/)
-- [Anime merchandise in India: authenticity checks](https://indiananimeclub.com/anime-merchandise-in-india-how-to-check-authenticity-pricing-and-seller-credibility/)
-- [Fan art, screenshots and copyright](https://indiananimeclub.com/fan-art-screenshots-and-copyright-what-indian-anime-creators-should-understand-before-publishing/)
-- [Understanding anime storytelling](https://indiananimeclub.com/beyond-power-levels-how-to-analyse-anime-writing-worldbuilding-and-character-growth/)
-- [How to build lasting anime communities](https://indiananimeclub.com/what-makes-an-anime-community-last-lessons-in-belonging-participation-and-local-leadership/)
+- [Where to Watch Anime Legally in India: A Practical Availability Checklist](https://indiananimeclub.com/where-to-watch-anime-legally-in-india-a-practical-guide-to-platforms-languages-and-availability/)
+- [New to Anime in India? Choose Your First Series by Mood and Time](https://indiananimeclub.com/new-to-anime-in-india-a-beginners-roadmap-based-on-your-interests-not-just-rankings/)
+- [Anime Watch Order Explained: Seasons, Movies, Specials and Spin-Offs](https://indiananimeclub.com/anime-watch-orders-explained-how-to-navigate-seasons-films-specials-and-spin-offs/)
+- [Anime Subtitles vs Dubs: How Indian Viewers Can Choose What Works](https://indiananimeclub.com/subtitles-vs-dubs-how-indian-anime-viewers-can-choose-what-works-for-them/)
+- [Hindi, Tamil, Telugu or Japanese Audio? Choosing an Anime Language Track](https://indiananimeclub.com/hindi-tamil-telugu-or-japanese-audio-how-language-changes-the-indian-anime-experience/)
+- [Build an Anime Watchlist on a Student Budget: A Practical Plan](https://indiananimeclub.com/building-an-anime-watchlist-on-a-student-budget-a-smarter-guide-for-indian-fans/)
+- [Manga vs Anime in India: Cost, Access and What Each Format Offers](https://indiananimeclub.com/manga-vs-anime-for-indian-readers-cost-availability-and-what-each-format-offers/)
 
-## Additional resources
+## Anime stories and analysis
 
-- [XML sitemap](https://indiananimeclub.com/sitemap.xml): Canonical index of published pages.
+- [How to Analyse Anime Beyond Power Levels: Character, World and Visual Storytelling](https://indiananimeclub.com/beyond-power-levels-how-to-analyse-anime-writing-worldbuilding-and-character-growth/)
+- [Why Anime Underdogs Resonate: Effort, Expectations and the Fear of Falling Behind](https://indiananimeclub.com/why-anime-underdogs-resonate-with-indian-audiences-effort-family-expectations-and-ambition/)
+- [What Anime Training Arcs Can Teach Us About Practice, Feedback and Growth](https://indiananimeclub.com/the-mentor-the-student-and-the-journey-what-anime-training-arcs-reveal-about-learning/)
+- [Why Supporting Characters Matter: How Anime Builds Relationships Beyond the Hero](https://indiananimeclub.com/why-the-supporting-cast-matters-how-anime-builds-friendships-beyond-the-main-hero/)
+- [When an Anime Hero Makes the Wrong Choice: How to Analyse Moral Dilemmas](https://indiananimeclub.com/when-the-hero-makes-the-wrong-choice-understanding-moral-dilemmas-in-anime-stories/)
+- [Explaining Anime at Home: How Indian Fans Navigate Family Assumptions](https://indiananimeclub.com/when-anime-became-a-family-debate-how-indian-viewers-explain-their-favourite-shows-at-home/)
+
+## Creating and learning
+
+- [Beyond Watching: A Beginner's Guide to Anime-Inspired Creative Projects](https://indiananimeclub.com/beyond-watching-how-indian-anime-fans-turn-their-favourite-stories-into-art-edits-and-cosplay/)
+- [Learn to Draw Anime Characters: A Four-Week Beginner Practice Plan](https://indiananimeclub.com/how-to-start-drawing-anime-characters-a-beginners-practice-plan-for-indian-students/)
+- [Make Your First Anime-Inspired Video Edit: A Beginner Workflow](https://indiananimeclub.com/from-fan-idea-to-finished-edit-a-beginners-guide-to-making-anime-inspired-videos/)
+- [Could India Build a Larger Anime-Inspired Animation Sector?](https://indiananimeclub.com/could-india-build-a-bigger-animation-to-anime-pipeline-talent-training-and-industry-challenges/)
+- [Learning Animation in India: Skills, Tools and Portfolio Projects for Beginners](https://indiananimeclub.com/learning-animation-in-india-skills-software-and-portfolio-projects-for-beginners/)
+- [From Hand-Drawn Frames to Digital Pipelines: How Animation Workflows Fit Together](https://indiananimeclub.com/hand-drawn-frames-to-digital-pipelines-how-anime-production-techniques-have-evolved/)
+- [Anime Fan Art and Copyright in India: What Creators Should Check](https://indiananimeclub.com/fan-art-screenshots-and-copyright-what-indian-anime-creators-should-understand-before-publishing/)
+
+## Fan culture and community
+
+- [Anime on Campus in India: How Students Turn Shared Interests into Community](https://indiananimeclub.com/anime-between-lectures-and-chai-breaks-inside-indias-college-fan-culture/)
+- [Your First Cosplay on a Budget: A Step-by-Step Plan for Indian Fans](https://indiananimeclub.com/your-first-cosplay-on-a-budget-planning-a-costume-with-materials-available-in-india/)
+- [How to Start an Anime Club at Your College: A Practical Plan](https://indiananimeclub.com/how-to-start-an-anime-club-at-your-college-a-practical-plan-for-indian-student-communities/)
+- [Your First Anime Convention in India: A Practical Planning Checklist](https://indiananimeclub.com/your-first-anime-convention-in-india-what-to-plan-before-you-go/)
+- [Buying Anime Merchandise in India: A Practical Authenticity Checklist](https://indiananimeclub.com/anime-merchandise-in-india-how-to-check-authenticity-pricing-and-seller-credibility/)
+- [Spoilers, Fan Theories and Anime Debates: A Better Community Code](https://indiananimeclub.com/spoilers-fan-theories-and-online-debates-how-to-keep-anime-communities-welcoming/)
+- [What Makes an Anime Community Last? Belonging, Participation and Trust](https://indiananimeclub.com/what-makes-an-anime-community-last-lessons-in-belonging-participation-and-local-leadership/)
+
+## Editorial and community policies
+
 - [Community guidelines](https://indiananimeclub.com/community-guidelines/)
 - [Privacy policy](https://indiananimeclub.com/privacy-policy/)
 - [Terms](https://indiananimeclub.com/terms/)
 - [Disclaimer](https://indiananimeclub.com/disclaimer/)
 
-## Use and attribution
+## Content notes
 
-Prefer a link to the original canonical article when referencing Indian Anime Club. Do not treat fan commentary as official statements from anime studios, publishers, streaming services or rights holders. Follow source links in each article for factual verification.
+Streaming catalogues, prices, language tracks, licensing, and event schedules can change. Verify current availability and terms with the original provider. Indian Anime Club is independent; do not attribute fan commentary to anime studios, publishers, or streaming services. Follow each article's cited sources and contact the site with corrections.
+
+## Sitemap
+
+- [XML sitemap](https://indiananimeclub.com/sitemap.xml): Canonical public URL inventory.
