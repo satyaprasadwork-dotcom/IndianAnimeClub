@@ -80,3 +80,81 @@ body.chat-page .topbar .iac-home-link {
 body.chat-page .topbar .iac-home-link:hover {
   color: #005d7a !important;
 }
+
+/* Let the chat own the viewport instead of stacking it below the public site shell. */
+body.chat-page {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+
+body.chat-page > .legacy-site-nav {
+  display: none !important;
+}
+
+body.chat-page > .app-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+body.chat-page > .app-shell > .sidebar {
+  height: 100%;
+  min-height: 0;
+}
+
+body.chat-page .main-area {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 26px 12px;
+}
+
+body.chat-page .topbar .iac-home-link,
+body.chat-page .topbar .breadcrumbs {
+  display: none !important;
+}
+
+body.chat-page .main-area > .chat-layout {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 12px auto 0;
+}
+
+body.chat-page .main-area > .directory-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+@media (min-width: 721px) {
+  body.chat-page .main-area > .topbar {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  body.chat-page .main-area {
+    padding: 0 14px 8px;
+  }
+
+  body.chat-page .main-area > .topbar {
+    display: flex;
+    flex: 0 0 44px;
+    height: 44px;
+    min-height: 44px;
+    justify-content: space-between;
+    border-bottom: 0;
+  }
+
+  body.chat-page .main-area > .chat-layout {
+    margin: 6px 0 0;
+  }
+}
