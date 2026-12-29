@@ -83,10 +83,11 @@ body.chat-page .topbar .iac-home-link:hover {
 
 /* Let the chat own the viewport instead of stacking it below the public site shell. */
 body.chat-page {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0 !important;
-  overflow: hidden;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body.chat-page > .legacy-site-nav {
@@ -96,8 +97,10 @@ body.chat-page > .legacy-site-nav {
 body.chat-page > .app-shell {
   height: 100vh;
   height: 100dvh;
-  min-height: 0;
-  flex: 1 1 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex: 0 0 100vh;
+  flex: 0 0 100dvh;
   overflow: hidden;
 }
 
